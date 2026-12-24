@@ -1,5 +1,7 @@
 # Student guide
 
+MEC 526 Renewable Energy, **Dr. Muhammad Saeed** | [saeed.aarib@gmail.com](mailto:saeed.aarib@gmail.com)
+
 You need a Google account and a free GitHub account.
 
 ## Work in Colab

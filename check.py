@@ -1,4 +1,7 @@
-"""Check a country folder before you upload it.   python check.py LBN"""
+"""Check a country folder before you upload it.   python check.py LBN
+
+MEC 526 Renewable Energy. Dr. Muhammad Saeed, saeed.aarib@gmail.com
+"""
 import csv
 import json
 import sys

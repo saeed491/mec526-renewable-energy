@@ -1,6 +1,8 @@
 # MEC 526 Renewable Energy
 
-Abu Dhabi University, Winter 2026-27. Dr. Muhammad Saeed
+Abu Dhabi University, Winter 2026-27
+
+**Dr. Muhammad Saeed** | [saeed.aarib@gmail.com](mailto:saeed.aarib@gmail.com)
 
 In this course each student maps the renewable energy of one country. Together the countries make one regional energy atlas.
 
