@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEC 526 Energy Atlas</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#16323b;--mute:#5a6f76;--line:#d5dfe2;--a:#1f6f78}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);display:grid;grid-template-columns:330px 1fr;height:100vh}
+aside{padding:18px 18px 12px;overflow:auto;border-right:1px solid var(--line)}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;color:var(--mute)}
+#map{height:100%}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}
+.c{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;text-align:left;color:inherit;cursor:pointer}.c:disabled{color:#9aa8ad;cursor:default}
+.bar{height:10px;border-radius:5px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725);margin:12px 0 2px}.leg{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 60vh;height:auto}aside{border-right:0}}
+</style></head><body>
+<aside><h1>MEC 526 Energy Atlas</h1><p>Student screening maps. A high score is a first indication. It does not mean that the land is available or the project is viable. <a href="https://github.com/saeed491/mec526-renewable-energy">Course page</a></p>
+<div class="tabs" id="tabs"></div><div id="list"></div>
+<div class="bar"></div><div class="leg"><span>0 poor</span><span>grey: excluded</span><span>100 good</span></div></aside>
+<div id="map"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const TECH=[["solar","Solar PV"],["csp","Solar tower"],["wind","Wind"],["hydro","Hydropower"],["choice","Own choice"]];
+const map=L.map('map').setView([33,38],4);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+let layers=L.layerGroup().addTo(map),run=0;
+const get=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch{return null}};
+const el=(t,p={})=>Object.assign(document.createElement(t),p);
+async function show(tech){
+  const me=++run;layers.clearLayers();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tech));
+  const cs=await get('countries/index.json')||[],rows=[];
+  await Promise.all(cs.map(async(c,i)=>{
+    const d=`countries/${c.iso3}/${tech}/`,m=await get(d+'map.json'),s=m&&await get(d+'summary.json'),g=m&&await get(d+'sites.geojson');
+    if(me!==run)return;
+    const b=el('button',{className:'c',disabled:!m});b.append(el('span',{textContent:c.name}),el('span',{textContent:m?`${Math.round(s?.high_km2??0).toLocaleString()} km² ≥ 70`:'not yet'}));
+    if(m){layers.addLayer(L.imageOverlay(d+'map.png',m.bounds,{opacity:.8}));b.onclick=()=>map.fitBounds(m.bounds);
+      if(g)layers.addLayer(L.geoJSON(g,{pointToLayer:(f,p)=>L.circleMarker(p,{radius:7,color:'#fff',weight:2,fillColor:'#c2410c',fillOpacity:1}),
+        onEachFeature:(f,l)=>{const t=el('div');for(const[k,v]of Object.entries(f.properties))t.append(el('div',{textContent:`${k.replaceAll('_',' ')}: ${v}`}));l.bindPopup(t)}}))}
+    rows[i]=b}));
+  if(me===run)document.getElementById('list').replaceChildren(...rows.filter(Boolean));
+}
+for(const[t,n]of TECH){const b=el('button',{textContent:n});b.dataset.t=t;b.onclick=()=>show(t);document.getElementById('tabs').append(b)}
+show('solar');
+</script></body></html>

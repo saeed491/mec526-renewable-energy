@@ -1,0 +1,4 @@
+name: "Jordan"
+iso3: JOR
+solar_atlas_name: "Jordan"   # name used by the Global Solar Atlas download
+cell_m: 500               # grid cell size in metres

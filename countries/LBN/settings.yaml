@@ -1,0 +1,4 @@
+name: "Lebanon"
+iso3: LBN
+solar_atlas_name: "Lebanon"   # name used by the Global Solar Atlas download
+cell_m: 500               # grid cell size in metres

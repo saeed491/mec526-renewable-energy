@@ -1,0 +1,18 @@
+data/
+upload_*
+*.zip
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+~$*
+
+# instructor only: never publish solutions, tests or exams
+instructor_only/
+*SOLVED*
+*Solution*
+*TEST_ALL*
+*Key*
+*Quiz*
+*Midterm*
+*Final_Exam*
+Session_*_Slides.pptx

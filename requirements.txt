@@ -1,0 +1,7 @@
+geopandas
+rasterio
+scipy
+matplotlib
+pandas
+pyyaml
+requests

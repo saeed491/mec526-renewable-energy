@@ -1,0 +1,4 @@
+name: "Georgia"
+iso3: GEO
+solar_atlas_name: "Georgia"   # name used by the Global Solar Atlas download
+cell_m: 500               # grid cell size in metres

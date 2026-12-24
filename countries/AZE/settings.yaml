@@ -1,0 +1,4 @@
+name: "Azerbaijan"
+iso3: AZE
+solar_atlas_name: "Azerbaijan"   # name used by the Global Solar Atlas download
+cell_m: 500               # grid cell size in metres

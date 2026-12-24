@@ -1,0 +1,4 @@
+name: "Armenia"
+iso3: ARM
+solar_atlas_name: "Armenia"   # name used by the Global Solar Atlas download
+cell_m: 500               # grid cell size in metres

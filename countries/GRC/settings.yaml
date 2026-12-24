@@ -1,0 +1,4 @@
+name: "Greece"
+iso3: GRC
+solar_atlas_name: "Greece"   # name used by the Global Solar Atlas download
+cell_m: 500               # grid cell size in metres

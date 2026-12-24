@@ -1,0 +1,4 @@
+name: "Oman"
+iso3: OMN
+solar_atlas_name: "Oman"   # name used by the Global Solar Atlas download
+cell_m: 1000               # grid cell size in metres

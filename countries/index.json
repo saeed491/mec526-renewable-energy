@@ -1,0 +1,42 @@
+[
+ {
+  "iso3": "GEO",
+  "name": "Georgia"
+ },
+ {
+  "iso3": "ARM",
+  "name": "Armenia"
+ },
+ {
+  "iso3": "AZE",
+  "name": "Azerbaijan"
+ },
+ {
+  "iso3": "LBN",
+  "name": "Lebanon"
+ },
+ {
+  "iso3": "JOR",
+  "name": "Jordan"
+ },
+ {
+  "iso3": "TUN",
+  "name": "Tunisia"
+ },
+ {
+  "iso3": "GRC",
+  "name": "Greece"
+ },
+ {
+  "iso3": "BGR",
+  "name": "Bulgaria"
+ },
+ {
+  "iso3": "OMN",
+  "name": "Oman"
+ },
+ {
+  "iso3": "ARE",
+  "name": "United Arab Emirates"
+ }
+]
