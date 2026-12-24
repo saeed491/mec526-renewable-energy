@@ -34,6 +34,7 @@ More sessions follow during the course.
 | `notes`, `slides`, `questions` | Material of each session |
 | `notebooks` | One Colab notebook for each step |
 | `countries` | One folder for each country, with its results |
+| `app` | The course web app (Streamlit): learn, solve, simulate, practice, atlas map |
 | `atlas` | Helper code for downloads, grids and saving |
 | `index.html` | The web map that shows every finished country |
 
