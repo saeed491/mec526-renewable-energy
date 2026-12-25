@@ -6,7 +6,7 @@ You need a Google account and a free GitHub account.
 
 ## Work in Colab
 
-1. On the [course page](README.md) click the Colab link of the notebook.
+1. On the [course website](https://mec526-renewable-energy.streamlit.app) open the session and choose **Notebooks**. Click **Open in Colab**, or download the notebook and open it in Colab with **File > Upload notebook**.
 2. **File > Save a copy in Drive.** Work in your copy, otherwise your answers are lost.
 3. In the first cell write your country code, for example `LBN`, and run the cell. It makes the folder `MyDrive/MEC526/my_atlas` with everything you need.
 4. Go through the notebook from top to bottom. Where you see `TODO`, write the missing step. The next cell tells you if it is right.

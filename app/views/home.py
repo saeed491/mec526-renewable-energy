@@ -1,5 +1,6 @@
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from common import *
+from release import is_open
 
 setup()
 st.title("MEC 526 Renewable Energy")
@@ -11,7 +12,7 @@ n_done = len(list((ROOT / "countries").glob("*/solar/map.png")))
 c = st.columns(3)
 c[0].metric("Countries in the atlas", n_all)
 c[1].metric("Solar maps finished", n_done)
-c[2].metric("Sessions online", f"{sum(s[4] for s in SESSIONS)} of {len(SESSIONS)}")
+c[2].metric("Sessions open", f"{sum(is_open(s[1]) for s in SESSIONS)} of {len(SESSIONS)}")
 
 a, b = st.columns(2)
 with a:
@@ -29,12 +30,13 @@ with b:
 | Page | Use |
 |---|---|
 | **Start here** | First steps in Colab and GitHub |
-| **Schedule & downloads** | Notes, slides, questions and notebooks |
+| **Schedule** | The 12 sessions and what is open |
+| **Sessions** | Videos, slides, notes, notebooks and questions |
 | **Atlas map** | The maps that students have finished |
 | **Country data** | Electricity of your country since 2000 |
-| **Each session** | Learn, solve with your numbers, simulate, practice and quiz |
+| **Practice** | Learn, solve with your numbers, simulate, practice and quiz |
 """)
 x = st.columns(3)
 x[0].page_link("views/start.py", label="New? Start here", icon="🚀")
-x[1].page_link("views/schedule.py", label="Get the notes and notebooks", icon="📅")
+x[1].page_link("views/schedule.py", label="See the schedule", icon="📅")
 x[2].page_link("views/atlas.py", label="Open the atlas map", icon="🗺️")

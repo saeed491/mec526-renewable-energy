@@ -1,0 +1,153 @@
+[
+ {
+  "id": "s01_v1",
+  "session": 1,
+  "kind": "videos",
+  "title": "1 Welcome",
+  "text": "What this course is about, in less than two minutes."
+ },
+ {
+  "id": "s01_v2",
+  "session": 1,
+  "kind": "videos",
+  "title": "2 How solar power works",
+  "text": "From sunlight to electricity, heat, dust, trackers and solar towers."
+ },
+ {
+  "id": "s01_v3",
+  "session": 1,
+  "kind": "videos",
+  "title": "3 Where your maps come from",
+  "text": "The seven maps behind your score."
+ },
+ {
+  "id": "s01_v4",
+  "session": 1,
+  "kind": "videos",
+  "title": "4 Your first notebook",
+  "text": "How to download all the data of your country."
+ },
+ {
+  "id": "s01_d1",
+  "session": 1,
+  "kind": "slides",
+  "title": "Introduction to renewable energy",
+  "text": "",
+  "n": 42,
+  "file": "MEC526_S01_Introduction.pdf"
+ },
+ {
+  "id": "s01_d2",
+  "session": 1,
+  "kind": "slides",
+  "title": "Solar energy, part 1: the Sun, the world, the data",
+  "text": "",
+  "n": 119,
+  "file": "MEC526_S01_Solar_Part_1.pdf"
+ },
+ {
+  "id": "s01_n1",
+  "session": 1,
+  "kind": "notes",
+  "title": "Introduction to renewable energy",
+  "text": "",
+  "n": 14,
+  "file": "MEC526_S01_Introduction_Notes.docx"
+ },
+ {
+  "id": "s01_n2",
+  "session": 1,
+  "kind": "notes",
+  "title": "Solar energy (week 1, both sessions)",
+  "text": "",
+  "n": 25,
+  "file": "MEC526_Solar_Energy_Notes.docx"
+ },
+ {
+  "id": "s01_n3",
+  "session": 1,
+  "kind": "notes",
+  "title": "Data guide: every data set explained",
+  "text": "",
+  "n": 30,
+  "file": "MEC526_Data_Guide.docx"
+ },
+ {
+  "id": "s01_q1",
+  "session": 1,
+  "kind": "questions",
+  "title": "Practice questions, session 1",
+  "text": "",
+  "file": "MEC526_S01_Practice_Questions.docx"
+ },
+ {
+  "id": "s01_b0",
+  "session": 1,
+  "kind": "notebooks",
+  "title": "00 Energy profile of your country",
+  "text": "",
+  "file": "00_country_energy_profile.ipynb",
+  "colab": "notebooks/00_country_energy_profile.ipynb"
+ },
+ {
+  "id": "s01_b1",
+  "session": 1,
+  "kind": "notebooks",
+  "title": "00b Download all data of your country",
+  "text": "",
+  "file": "00b_data_download.ipynb",
+  "colab": "notebooks/00b_data_download.ipynb"
+ },
+ {
+  "id": "s02_d1",
+  "session": 2,
+  "kind": "slides",
+  "title": "Solar energy, part 2: the plant, the literature, the solar map",
+  "text": "",
+  "n": 37,
+  "file": "MEC526_S02_Solar_Part_2.pdf"
+ },
+ {
+  "id": "s02_b1",
+  "session": 2,
+  "kind": "notebooks",
+  "title": "01 Solar map of your country",
+  "text": "",
+  "file": "01_solar_map.ipynb"
+ },
+ {
+  "id": "s03_d1",
+  "session": 3,
+  "kind": "slides",
+  "title": "Wind energy, lesson 1: the wind and the turbine",
+  "text": "",
+  "n": 30,
+  "file": "MEC526_S03_Wind_Lesson_1.pdf"
+ },
+ {
+  "id": "s03_n1",
+  "session": 3,
+  "kind": "notes",
+  "title": "Wind energy (week 2, both sessions)",
+  "text": "",
+  "n": 24,
+  "file": "MEC526_Wind_Energy_Notes.docx"
+ },
+ {
+  "id": "s04_d1",
+  "session": 4,
+  "kind": "slides",
+  "title": "Wind energy, lesson 2: the data and the wind map",
+  "text": "",
+  "n": 11,
+  "file": "MEC526_S04_Wind_Lesson_2.pdf"
+ },
+ {
+  "id": "s04_b1",
+  "session": 4,
+  "kind": "notebooks",
+  "title": "02 Wind map of your country",
+  "text": "",
+  "file": "02_wind_map.ipynb"
+ }
+]

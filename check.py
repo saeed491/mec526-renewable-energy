@@ -9,7 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 FILES = ["score.tif", "map.png", "map.json", "summary.json", "sites.geojson"]
-NEED = {"solar": {"boundary", "solar", "elevation", "landcover", "osm"}}
+NEED = {"solar": {"boundary", "solar", "elevation", "landcover", "osm"},
+        "wind": {"boundary", "wind", "elevation", "landcover", "osm"}}
 MAX_MB = 20
 
 

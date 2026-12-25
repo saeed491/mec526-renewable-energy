@@ -12,27 +12,21 @@ INK, TEAL, ORANGE, GREY = "#16323B", "#1F6F78", "#D9822B", "#5A6F76"
 SOURCES = {"gas": "#C9B6A0", "oil": "#8D7B68", "coal": "#4A4A4A", "nuclear": "#8E6BBF",
            "hydro": "#1D5C8F", "solar": "#E9A820", "wind": "#4C9FB5", "biofuel": "#6A994E"}
 
-# week, session, topic, lab, ready
+# week, session, topic, lab
 SESSIONS = [
-    (1, 1, "Energy, climate and your country", "Energy profile of your country", True),
-    (1, 2, "Solar radiation and PV output", "Solar map", False),
-    (2, 3, "PV systems, cost and life cycle", "Cost of electricity at your site", False),
-    (2, 4, "Solar tower 1: site, mirrors, receiver, storage", "Size the mirror field", False),
-    (3, 5, "Solar tower 2: heat exchanger and supercritical CO₂ cycle", "Parametric study of the cycle", False),
-    (3, 6, "Midterm. Wind energy 1", "Wind speed and power", False),
-    (4, 7, "Wind energy 2", "Wind map", False),
-    (4, 8, "Hydropower and pumped storage", "Hydropower map", False),
-    (5, 9, "Geothermal energy, waste heat, biomass", "Your own choice of layer", False),
-    (5, 10, "Hydrogen, fuel cells, storage and the grid", "Storage for your country", False),
-    (6, 11, "Wave energy, nuclear, new developments", "Combine the atlas, article clinic", False),
-    (6, 12, "Student presentations", "", False),
+    (1, 1, "Energy, the Sun and the data", "Download the data of your country"),
+    (1, 2, "The solar power plant", "Solar map"),
+    (2, 3, "Wind energy 1: the wind and the turbine", "Wind speed and power"),
+    (2, 4, "Wind energy 2: data and yield", "Wind map"),
+    (3, 5, "Solar tower: site, mirrors, receiver, storage", "Size the mirror field"),
+    (3, 6, "Supercritical CO₂ cycle. Midterm", "Parametric study of the cycle"),
+    (4, 7, "Hydropower 1: water, head and power", "Rivers and heads"),
+    (4, 8, "Hydropower 2: pumped storage", "Hydropower map"),
+    (5, 9, "Your own layer 1: geothermal, biomass, waste heat", "Choose and build your layer"),
+    (5, 10, "Your own layer 2: hydrogen, storage and the grid", "Storage for your country"),
+    (6, 11, "One atlas, one article", "Combine the atlas, article clinic"),
+    (6, 12, "Student presentations", ""),
 ]
-# session -> notes, slides, questions, notebook
-MATERIALS = {
-    1: ("notes/Session_01_Notes.docx", "slides/Session_01_Slides.pdf", "questions/Session_01_Practice_Questions.docx",
-        "notebooks/00_country_energy_profile.ipynb"),
-    2: (None, None, None, "notebooks/01_solar_map.ipynb"),
-}
 
 CSS = """<style>
 .block-container {padding-top: 1.8rem;}

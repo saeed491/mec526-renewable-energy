@@ -13,7 +13,7 @@ with t[0]:
 4. Go from top to bottom. At each `TODO` write the missing step and delete the line that starts with `raise`.
 5. Run the next cell. It tells you if your step is right.
 """)
-    st.link_button("Open notebook 00 in Colab", f"{COLAB}/{MATERIALS[1][3]}", type="primary")
+    st.link_button("Open notebook 00 in Colab", f"{COLAB}/notebooks/00_country_energy_profile.ipynb", type="primary")
     st.markdown("**Example of a TODO step**")
     a, b = st.columns(2)
     a.caption("Before"); a.code('def capacity_factor(energy_GWh, power_MW):\n    # TODO: watch the units (1 GWh = 1000 MWh)\n    raise NotImplementedError("Write this step first")', language="python")

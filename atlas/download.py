@@ -16,6 +16,7 @@ UA = {"User-Agent": "MEC526-energy-atlas (university course)"}
 SOURCES = {
     "boundary": ("geoBoundaries (gbOpen, ADM0)", "https://www.geoboundaries.org", "see the licence of the country file"),
     "solar": ("Global Solar Atlas 2, Solargis / World Bank Group", "https://globalsolaratlas.info/download", "CC BY 4.0"),
+    "wind": ("Global Wind Atlas 4.0, Technical University of Denmark (DTU), World Bank Group", "https://globalwindatlas.info", "CC BY 4.0"),
     "elevation": ("Copernicus DEM GLO-90", "https://registry.opendata.aws/copernicus-dem/", "free, credit required"),
     "landcover": ("ESA WorldCover 2021 v200", "https://esa-worldcover.org", "CC BY 4.0"),
     "osm": ("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"),
@@ -106,6 +107,22 @@ def solar(name, data, results):
     return got
 
 
+def wind(iso3, data, results):
+    """Global Wind Atlas maps at 100 m height. Returns {layer: path}."""
+    layers = {"SPEED": "wind-speed/100", "WEIBULL_K": "combined-Weibull-k/100", "POWER_DENSITY": "power-density/100",
+              "AIR_DENSITY": "air-density/100", "CF_IEC3": "capacity-factor_IEC3"}
+    folder, got = Path(data) / "wind", {}
+    for k, u in layers.items():
+        url = f"https://globalwindatlas.info/api/gis/country/{iso3}/{u}"
+        try:
+            got[k] = fetch(url, folder / f"{k}.tif")
+        except RuntimeError as e:
+            raise RuntimeError(f"{str(e).splitlines()[0]}\nOpen {url} in your browser, save the file as {k}.tif in {folder} "
+                               "and run this cell again.") from None
+    log_source(results, "wind", ", ".join(layers))
+    return got
+
+
 def elevation(bbox, data, results):
     """Copernicus DEM tiles of 1 x 1 degree at 90 m. Sea tiles do not exist and are skipped."""
     w, s, e, n = bbox
@@ -133,8 +150,8 @@ def landcover_share(bbox, grid, results, classes, data=None):
     import rasterio
     from rasterio.enums import Resampling
     from rasterio.warp import reproject
-    keep = Path(data) / "landcover.npz" if data else None
     label = "-".join(map(str, classes))
+    keep = Path(data) / f"landcover_{label}.npz" if data else None
     if keep and keep.exists():
         z = np.load(keep)
         if str(z["classes"]) == label and z["share"].shape == (grid.height, grid.width):
@@ -174,6 +191,7 @@ OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private
 QUERIES = {
     "powerlines": 'way["power"="line"]({b});',
     "roads": 'way["highway"~"^(motorway|trunk|primary|secondary)$"]({b});',
+    "pipelines": 'way["man_made"="pipeline"]({b});',
     "protected": '(way["boundary"="protected_area"]({b});relation["boundary"="protected_area"]({b});'
                  'way["leisure"="nature_reserve"]({b});relation["leisure"="nature_reserve"]({b}););',
 }
@@ -199,7 +217,7 @@ def _overpass(query, note):
 
 
 def osm(kind, bbox, data, results, step=2.0):
-    """Power lines, main roads or protected areas from OpenStreetMap, in squares of step x step degrees."""
+    """Power lines, main roads, pipelines or protected areas from OpenStreetMap, in squares of step x step degrees."""
     import json
     from shapely.geometry import LineString
     from shapely.ops import linemerge, polygonize, unary_union
@@ -224,16 +242,18 @@ def osm(kind, bbox, data, results, step=2.0):
                 q.write_text(json.dumps(els))
             for el in json.loads(q.read_text()):
                 seen[(el["type"], el.get("id", len(seen)))] = el
-        geo = []
+        geo, carries = [], []
         for el in seen.values():
             ways = [el] if el["type"] == "way" else [m for m in el.get("members", []) if m.get("role") != "inner"]
             lines = [LineString([(c["lon"], c["lat"]) for c in x["geometry"] if c]) for x in ways
                      if len([c for c in x.get("geometry") or [] if c]) > 1]
             if kind != "protected":
                 geo += lines
+                carries += [el.get("tags", {}).get("substance", "not given")] * len(lines)
             elif lines:
                 m = unary_union(lines)
                 geo += list(polygonize(linemerge(m) if m.geom_type == "MultiLineString" else m))
-        gpd.GeoDataFrame(geometry=geo, crs="EPSG:4326").to_file(p, driver="GeoJSON")
+        extra = {"substance": carries} if kind == "pipelines" else {}
+        gpd.GeoDataFrame(extra, geometry=geo, crs="EPSG:4326").to_file(p, driver="GeoJSON")
     log_source(results, "osm", p.name)
     return gpd.read_file(p)

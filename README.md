@@ -10,12 +10,12 @@ In this course each student maps the renewable energy of one country. Together t
 
 ## Course material
 
-| Session | Notes | Slides | Questions | Notebook |
-|---|---|---|---|---|
-| 1 Energy, climate and your country | [Word](notes/Session_01_Notes.docx) | [PDF](slides/Session_01_Slides.pdf) | [Word](questions/Session_01_Practice_Questions.docx) | [Open 00 in Colab](https://colab.research.google.com/github/saeed491/mec526-renewable-energy/blob/main/notebooks/00_country_energy_profile.ipynb) |
-| 2 Solar map | | | | [Open 01 in Colab](https://colab.research.google.com/github/saeed491/mec526-renewable-energy/blob/main/notebooks/01_solar_map.ipynb) |
+Videos, slides, notes, questions and notebooks are on the **[course website](https://mec526-renewable-energy.streamlit.app)**. The sessions open one after the other during the course.
 
-More sessions follow during the course.
+| Notebook of session 1 | |
+|---|---|
+| 00 Energy profile of your country | [Open in Colab](https://colab.research.google.com/github/saeed491/mec526-renewable-energy/blob/main/notebooks/00_country_energy_profile.ipynb) |
+| 00b Download all data of your country | [Open in Colab](https://colab.research.google.com/github/saeed491/mec526-renewable-energy/blob/main/notebooks/00b_data_download.ipynb) |
 
 ## Countries
 
@@ -31,10 +31,9 @@ More sessions follow during the course.
 
 | Folder | Content |
 |---|---|
-| `notes`, `slides`, `questions` | Material of each session |
-| `notebooks` | One Colab notebook for each step |
+| `notebooks` | The first Colab notebooks. Later ones are on the course website |
 | `countries` | One folder for each country, with its results |
-| `app` | The course web app (Streamlit): learn, solve, simulate, practice, atlas map |
+| `app` | The course website (Streamlit). The files in `app/content` are encrypted until their session opens |
 | `atlas` | Helper code for downloads, grids and saving |
 | `index.html` | The web map that shows every finished country |
 
@@ -44,4 +43,4 @@ A score is a first screening. It is not validated, and a high score does not sho
 
 ## Data credits
 
-geoBoundaries; Global Solar Atlas 2 (Solargis, World Bank Group, CC BY 4.0); Copernicus DEM; ESA WorldCover 2021 (CC BY 4.0); OpenStreetMap contributors (ODbL); Our World in Data, with Ember and the Energy Institute (CC BY 4.0).
+geoBoundaries; Global Solar Atlas 2 (Solargis, World Bank Group, CC BY 4.0); Global Wind Atlas 4 (DTU, World Bank Group, CC BY 4.0); Copernicus DEM; ESA WorldCover 2021 (CC BY 4.0); OpenStreetMap contributors (ODbL); Our World in Data, with Ember and the Energy Institute (CC BY 4.0).
