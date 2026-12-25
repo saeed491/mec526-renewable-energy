@@ -1,4 +1,4 @@
-"""Helper code for the solar tower (notebooks 03 and 04).
+"""Helper code for the solar tower (notebooks 02 and 03).
 
 MEC 526 Renewable Energy. Dr. Muhammad Saeed, saeed.aarib@gmail.com
 Simple models for a first design. They are not a replacement for ray tracing or a detailed cycle code.

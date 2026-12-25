@@ -116,95 +116,95 @@
   "file": "01_solar_map.ipynb"
  },
  {
+  "id": "s03_v1",
+  "session": 3,
+  "kind": "videos",
+  "title": "5 Power after sunset",
+  "text": "Mirrors, hot salt and carbon dioxide."
+ },
+ {
   "id": "s03_d1",
   "session": 3,
   "kind": "slides",
-  "title": "Wind energy, lesson 1: the wind and the turbine",
+  "title": "Solar tower: from the Sun to hot salt",
   "text": "",
-  "n": 30,
-  "file": "MEC526_S03_Wind_Lesson_1.pdf"
+  "n": 26,
+  "file": "MEC526_S03_Solar_Tower.pdf"
  },
  {
   "id": "s03_n1",
   "session": 3,
   "kind": "notes",
-  "title": "Wind energy (week 2, both sessions)",
-  "text": "",
-  "n": 24,
-  "file": "MEC526_Wind_Energy_Notes.docx"
- },
- {
-  "id": "s04_d1",
-  "session": 4,
-  "kind": "slides",
-  "title": "Wind energy, lesson 2: the data and the wind map",
-  "text": "",
-  "n": 11,
-  "file": "MEC526_S04_Wind_Lesson_2.pdf"
- },
- {
-  "id": "s04_b1",
-  "session": 4,
-  "kind": "notebooks",
-  "title": "02 Wind map of your country",
-  "text": "",
-  "file": "02_wind_map.ipynb"
- },
- {
-  "id": "s03_v1",
-  "session": 3,
-  "kind": "videos",
-  "title": "5 How wind power works",
-  "text": "One rule, one limit and three speeds."
- },
- {
-  "id": "s05_v1",
-  "session": 5,
-  "kind": "videos",
-  "title": "6 Power after sunset",
-  "text": "Mirrors, hot salt and carbon dioxide."
- },
- {
-  "id": "s05_d1",
-  "session": 5,
-  "kind": "slides",
-  "title": "Solar tower: from the Sun to hot salt",
-  "text": "",
-  "n": 26,
-  "file": "MEC526_S05_Solar_Tower.pdf"
- },
- {
-  "id": "s05_n1",
-  "session": 5,
-  "kind": "notes",
-  "title": "Solar tower and supercritical CO₂ cycle (week 3, both sessions)",
+  "title": "Solar tower and supercritical CO₂ cycle (week 2, both sessions)",
   "text": "",
   "n": 16,
   "file": "MEC526_Solar_Tower_CO2_Notes.docx"
  },
  {
-  "id": "s05_b1",
-  "session": 5,
+  "id": "s03_b1",
+  "session": 3,
   "kind": "notebooks",
-  "title": "03 Solar tower",
+  "title": "02 Solar tower",
   "text": "",
-  "file": "03_solar_tower.ipynb"
+  "file": "02_solar_tower.ipynb"
+ },
+ {
+  "id": "s04_d1",
+  "session": 4,
+  "kind": "slides",
+  "title": "The supercritical CO₂ cycle",
+  "text": "",
+  "n": 23,
+  "file": "MEC526_S04_CO2_Cycle.pdf"
+ },
+ {
+  "id": "s04_b1",
+  "session": 4,
+  "kind": "notebooks",
+  "title": "03 Supercritical CO₂ cycle",
+  "text": "",
+  "file": "03_sco2_cycle.ipynb"
+ },
+ {
+  "id": "s05_v1",
+  "session": 5,
+  "kind": "videos",
+  "title": "6 How wind power works",
+  "text": "One rule, one limit and three speeds."
+ },
+ {
+  "id": "s05_d1",
+  "session": 5,
+  "kind": "slides",
+  "title": "Wind energy, lesson 1: the wind and the turbine",
+  "text": "",
+  "n": 30,
+  "file": "MEC526_S05_Wind_Lesson_1.pdf"
+ },
+ {
+  "id": "s05_n1",
+  "session": 5,
+  "kind": "notes",
+  "title": "Wind energy (week 3, both sessions)",
+  "text": "",
+  "n": 24,
+  "file": "MEC526_Wind_Energy_Notes.docx"
  },
  {
   "id": "s06_d1",
   "session": 6,
   "kind": "slides",
-  "title": "The supercritical CO₂ cycle",
+  "title": "Wind energy, lesson 2: the data and the wind map",
   "text": "",
-  "n": 23,
-  "file": "MEC526_S06_CO2_Cycle.pdf"
+  "n": 11,
+  "file": "MEC526_S06_Wind_Lesson_2.pdf"
  },
  {
   "id": "s06_b1",
   "session": 6,
   "kind": "notebooks",
-  "title": "04 Supercritical CO₂ cycle",
+  "title": "04 Wind map of your country",
   "text": "",
-  "file": "04_sco2_cycle.ipynb"
+  "file": "04_wind_map.ipynb"
  }
 ]
