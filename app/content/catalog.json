@@ -31,19 +31,10 @@
   "id": "s01_d1",
   "session": 1,
   "kind": "slides",
-  "title": "Introduction to renewable energy",
+  "title": "Introduction and solar energy",
   "text": "",
-  "n": 42,
-  "file": "MEC526_S01_Introduction.pdf"
- },
- {
-  "id": "s01_d2",
-  "session": 1,
-  "kind": "slides",
-  "title": "Solar energy, part 1: the Sun, the world, the data",
-  "text": "",
-  "n": 119,
-  "file": "MEC526_S01_Solar_Part_1.pdf"
+  "n": 161,
+  "file": "Session_01_Slides.pdf"
  },
  {
   "id": "s01_n1",
@@ -52,7 +43,7 @@
   "title": "Introduction to renewable energy",
   "text": "",
   "n": 14,
-  "file": "MEC526_S01_Introduction_Notes.docx"
+  "file": "Session_01_Notes.docx"
  },
  {
   "id": "s01_n2",
@@ -61,7 +52,7 @@
   "title": "Solar energy (week 1, both sessions)",
   "text": "",
   "n": 25,
-  "file": "MEC526_Solar_Energy_Notes.docx"
+  "file": "Solar_Energy_Lecture_Notes.docx"
  },
  {
   "id": "s01_n3",
@@ -70,7 +61,7 @@
   "title": "Data guide: every data set explained",
   "text": "",
   "n": 30,
-  "file": "MEC526_Data_Guide.docx"
+  "file": "Data_Guide.docx"
  },
  {
   "id": "s01_q1",
@@ -78,7 +69,7 @@
   "kind": "questions",
   "title": "Practice questions, session 1",
   "text": "",
-  "file": "MEC526_S01_Practice_Questions.docx"
+  "file": "Session_01_Practice_Questions.docx"
  },
  {
   "id": "s01_b0",
@@ -102,10 +93,10 @@
   "id": "s02_d1",
   "session": 2,
   "kind": "slides",
-  "title": "Solar energy, part 2: the plant, the literature, the solar map",
+  "title": "The solar plant and the solar map",
   "text": "",
-  "n": 37,
-  "file": "MEC526_S02_Solar_Part_2.pdf"
+  "n": 74,
+  "file": "Session_02_Slides.pdf"
  },
  {
   "id": "s02_b1",
@@ -126,10 +117,10 @@
   "id": "s03_d1",
   "session": 3,
   "kind": "slides",
-  "title": "Solar tower: from the Sun to hot salt",
+  "title": "The solar tower: from the Sun to hot salt",
   "text": "",
-  "n": 26,
-  "file": "MEC526_S03_Solar_Tower.pdf"
+  "n": 110,
+  "file": "Session_03_Slides.pdf"
  },
  {
   "id": "s03_n1",
@@ -138,7 +129,7 @@
   "title": "Solar tower and supercritical CO₂ cycle (week 2, both sessions)",
   "text": "",
   "n": 16,
-  "file": "MEC526_Solar_Tower_CO2_Notes.docx"
+  "file": "Solar_Tower_sCO2_Lecture_Notes.docx"
  },
  {
   "id": "s03_b1",
@@ -154,8 +145,8 @@
   "kind": "slides",
   "title": "The supercritical CO₂ cycle",
   "text": "",
-  "n": 23,
-  "file": "MEC526_S04_CO2_Cycle.pdf"
+  "n": 86,
+  "file": "Session_04_Slides.pdf"
  },
  {
   "id": "s04_b1",
@@ -176,10 +167,10 @@
   "id": "s05_d1",
   "session": 5,
   "kind": "slides",
-  "title": "Wind energy, lesson 1: the wind and the turbine",
+  "title": "Wind energy: the wind and the turbine",
   "text": "",
-  "n": 30,
-  "file": "MEC526_S05_Wind_Lesson_1.pdf"
+  "n": 78,
+  "file": "Session_05_Slides.pdf"
  },
  {
   "id": "s05_n1",
@@ -188,16 +179,16 @@
   "title": "Wind energy (week 3, both sessions)",
   "text": "",
   "n": 24,
-  "file": "MEC526_Wind_Energy_Notes.docx"
+  "file": "Wind_Energy_Lecture_Notes.docx"
  },
  {
   "id": "s06_d1",
   "session": 6,
   "kind": "slides",
-  "title": "Wind energy, lesson 2: the data and the wind map",
+  "title": "Wind energy: the data and the wind map",
   "text": "",
-  "n": 11,
-  "file": "MEC526_S06_Wind_Lesson_2.pdf"
+  "n": 60,
+  "file": "Session_06_Slides.pdf"
  },
  {
   "id": "s06_b1",

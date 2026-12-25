@@ -86,6 +86,15 @@ def viewer(item, files):
 
     def move(d):
         st.session_state[k] = min(len(names) - 1, max(0, st.session_state[k] + d))
+    if item["kind"] == "slides":
+        parts = {t: i for i, t in enumerate(titles) if len(t) > 4 and t[1:4] == " · "}
+
+        def jump():
+            t = st.session_state.get(k + "p")
+            if t in parts:
+                st.session_state[k] = parts[t]
+        st.caption(f"{len(names)} slides. Jump to a part:")
+        st.pills("Part", list(parts), key=k + "p", on_change=jump, label_visibility="collapsed")
     a, b, c = st.columns([1, 6, 1], vertical_alignment="bottom")
     a.button("◀ Back", key=k + "a", on_click=move, args=(-1,), width="stretch", disabled=st.session_state[k] == 0)
     c.button("Next ▶", key=k + "c", on_click=move, args=(1,), width="stretch", type="primary", disabled=st.session_state[k] == len(names) - 1)

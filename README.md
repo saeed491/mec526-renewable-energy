@@ -17,6 +17,17 @@ Videos, slides, notes, questions and notebooks are on the **[course website](htt
 | 00 Energy profile of your country | [Open in Colab](https://colab.research.google.com/github/saeed491/mec526-renewable-energy/blob/main/notebooks/00_country_energy_profile.ipynb) |
 | 00b Download all data of your country | [Open in Colab](https://colab.research.google.com/github/saeed491/mec526-renewable-energy/blob/main/notebooks/00b_data_download.ipynb) |
 
+| Session | Topic | Slides | Notebooks |
+|---|---|---|---|
+| 1 | Introduction and solar energy | 161 | 00, 00b |
+| 2 | The solar plant and the solar map | 74 | 01 |
+| 3 | The solar tower: from the Sun to hot salt | 110 | 02 |
+| 4 | The supercritical CO₂ cycle | 86 | 03 |
+| 5 | Wind energy: the wind and the turbine | 78 | none |
+| 6 | Wind energy: the data and the wind map, midterm | 60 | 04 |
+
+The files have the same names on the website and in the course folder: `Session_01_Slides`, `Session_02_Slides` and so on.
+
 ## Countries
 
 | Country | Code | Country | Code |
