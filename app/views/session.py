@@ -12,6 +12,8 @@ def show(n):
         return locked_note()
     if is_teacher() and n not in open_sessions():
         st.warning("Lecturer view. Students do not see this session yet.")
+    if n == 4:
+        st.page_link("views/designer.py", label="Open the Plant designer: size, study and optimize your own plant", icon="🗼")
     kinds = [k for k in KINDS if items(n, k)]
     if not kinds:
         return st.info("The material of this session follows.")

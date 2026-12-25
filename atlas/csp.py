@@ -94,3 +94,17 @@ def recuperator(h_hot, p_hot, m_hot, h_cold, p_cold, m_cold, pinch=10, n=40):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if gap(mid) >= pinch else (lo, mid)
     return float(lo), h_hot - lo / m_hot, h_cold + lo / m_cold
+
+
+def size(h_hot, p_hot, m_hot, h_cold, p_cold, m_cold, q, n=60):
+    """UA in W/K of a counter flow heat exchanger that moves q (W). It is cut in n pieces, because cp of CO2 changes a lot.
+    h in J/kg at the two inlets, p in Pa, m in kg/s. A large UA means a large and expensive heat exchanger."""
+    if q <= 0:
+        return 0.0
+    x = np.linspace(0, 1, n + 1)
+    Th, hh = _curve(round(float(p_hot))); Tc, hc = _curve(round(float(p_cold)))
+    d = np.maximum(np.interp(h_hot - q * (1 - x) / m_hot, hh, Th) - np.interp(h_cold + q * x / m_cold, hc, Tc), 0.1)
+    a, b = d[:-1], d[1:]
+    same = np.abs(a - b) < 1e-6
+    lm = np.where(same, a, (a - b) / np.log(np.where(same, 2, a / b)))
+    return float((q / n / lm).sum())

@@ -3,3 +3,7 @@ numpy
 pandas
 plotly>=5.24
 cryptography>=42
+matplotlib
+xlsxwriter
+requests
+CoolProp>=6.6

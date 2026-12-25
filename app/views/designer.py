@@ -1,0 +1,610 @@
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import io, types, zipfile
+from common import *
+from release import *
+import numpy as np
+import plotly.graph_objects as go
+
+setup()
+st.markdown("<style>div[data-testid='stMetricValue'] {font-size: 1.45rem;}</style>", unsafe_allow_html=True)
+st.title("Plant designer")
+st.markdown("Design a solar tower with a CO₂ cycle for your place: size it, run parametric studies, find the best design and download your results.")
+if not is_open(4):
+    st.info("🔒 The plant designer opens with session 4. Your lecturer opens it during the course.")
+    st.stop()
+
+
+# ---------------------------------------------------------------- calculation code (from the course material of session 4)
+@st.cache_resource(show_spinner="Loading the calculation ...")
+def load_engine(stamp, _files):
+    c = types.ModuleType("csp")
+    exec(compile(_files["csp.py"].decode().replace("from . import download as dl", "dl = None"), "csp.py", "exec"), c.__dict__)
+    e = types.ModuleType("engine")
+    e.csp = c
+    exec(compile(_files["engine.py"].decode(), "engine.py", "exec"), e.__dict__)
+    d = np.load(io.BytesIO(_files["class.npz"]))
+    e.class_data = d["dni"].astype(float), d["T_air"].astype(float)
+    return e
+
+
+files = bundle({"id": "s04_engine", "session": 4})
+if files is None:
+    st.error("The calculation cannot be opened. Please tell your lecturer.")
+    st.stop()
+STAMP = (CONTENT / "s04_engine.bin").stat().st_mtime
+E = load_engine(STAMP, files)
+
+# ---------------------------------------------------------------- values that stay when you change the step or the page
+DEFAULT = dict(lat=23.57, lon=53.71, source="Class example (near the Shams 1 plant, UAE)", dni_map=0, P=50.0, block="Fixed efficiency (as in notebook 02)", eta=40.0, SM=2.4, hours=10.0, H=180, mirror=100,
+               clean=95, T_hot=565, T_cold=290, dni_design=850, T1=45.0, p_low=90.0, p_high=250.0, T4=550.0, split=30.0, eta_c=85.0, eta_t=90.0, pinch=10.0,
+               country="", why="", cf_min=40, land_max=0.0, price_source="", agree=False)
+DEFAULT.update({"pr_" + k: float(v) for k, v in E.PRICES.items()})
+S = st.session_state
+keep = S.setdefault("pd_keep", {})
+for k, v in DEFAULT.items():
+    S["pd_" + k] = S.get("pd_" + k, keep.get(k, v))
+    keep[k] = S["pd_" + k]
+V = {k: S["pd_" + k] for k in DEFAULT}
+BLOCKS = {"Fixed efficiency (as in notebook 02)": None, "Simple CO₂ cycle": "simple", "Recompression CO₂ cycle": "recompression"}
+SOURCES_H = ["Class example (near the Shams 1 plant, UAE)", "NASA POWER for my place", "My file from Google Drive (nasa_....json)"]
+STEPS = ["1 Place and plant", "2 CO₂ cycle", "3 Parametric study", "4 Optimization", "5 Download"]
+NOTE = "First design with simple models at the design point. Not validated."
+
+
+def num(label, key, lo, hi, step, help=None, where=st, fmt=None):
+    return where.number_input(label, lo, hi, step=step, key="pd_" + key, help=help, format=fmt or (None if isinstance(step, int) else "%.2f" if step < 0.1 else "%.1f"))
+
+
+# ---------------------------------------------------------------- sunlight
+@st.cache_data(show_spinner="Asking NASA for one year of sunlight ...", max_entries=50)
+def nasa(lat, lon, year=2023):
+    import requests
+    r = requests.get("https://power.larc.nasa.gov/api/temporal/hourly/point", timeout=90, params={
+        "parameters": "ALLSKY_SFC_SW_DNI,T2M", "community": "RE", "longitude": f"{lon:.4f}", "latitude": f"{lat:.4f}",
+        "start": f"{year}0101", "end": f"{year}1231", "format": "JSON", "time-standard": "UTC"})
+    r.raise_for_status()
+    return read_nasa(r.json())
+
+
+def read_nasa(j):
+    p = j["properties"]["parameter"]
+    k = sorted(p["ALLSKY_SFC_SW_DNI"])
+    d, t = (np.array([p[n][i] for i in k], float) for n in ("ALLSKY_SFC_SW_DNI", "T2M"))
+    if len(d) < 8760:
+        raise ValueError("The file does not hold 8760 hours")
+    return np.where(d < 0, 0, d)[:8760], np.where(t < -90, np.nan, t)[:8760]
+
+
+def sunlight():
+    """hourly DNI and air temperature, and the text of the source"""
+    if V["source"] == SOURCES_H[0]:
+        d, t = E.class_data
+        name = "NASA POWER 2023 at 23.57° N, 53.71° E, values rounded for the class"
+    elif V["source"] == SOURCES_H[1]:
+        try:
+            d, t = nasa(round(V["lat"], 2), round(V["lon"], 2))
+        except Exception:
+            st.error("NASA did not answer. Try again in some minutes, or use the file `nasa_....json` from your Google Drive (notebook 02 saved it).")
+            st.stop()
+        name = f"NASA POWER 2023 at {V['lat']:.2f}° N, {V['lon']:.2f}° E (power.larc.nasa.gov)"
+    else:
+        if "pd_upload_data" not in S:
+            st.info("Upload the file `nasa_....json` in step 1.")
+            st.stop()
+        d, t = S["pd_upload_data"]
+        name = "NASA POWER, own file " + S["pd_upload_name"]
+    raw = d.sum() / 1000
+    if V["dni_map"] > 0:
+        d = np.minimum(d * V["dni_map"] / raw, 1100)
+        name += f", scaled to {V['dni_map']:.0f} kWh/m² (Global Solar Atlas)"
+    return d, t, raw, name
+
+
+# ---------------------------------------------------------------- calculation
+@st.cache_resource(show_spinner="Placing the mirrors ...", max_entries=60)
+def field(stamp, lat, lon, H, mirror, clean):
+    return E.Field(lat, lon, float(H), float(mirror), clean / 100)
+
+
+@st.cache_data(show_spinner=False, max_entries=3000)
+def one_cycle(stamp, kind, **k):
+    return E.cycle(kind, **k)
+
+
+CYC = ("T1", "p_low", "p_high", "T4", "split", "eta_c", "eta_t", "pinch")
+
+
+def cycle_args(v):
+    return dict(T1=v["T1"], p_low=v["p_low"], p_high=v["p_high"], T4=v["T4"], split=v["split"] / 100, eta_c=v["eta_c"] / 100, eta_t=v["eta_t"] / 100, pinch=v["pinch"], T_hot=float(v["T_hot"]))
+
+
+def prices(v):
+    return {k: v["pr_" + k] for k in E.PRICES}
+
+
+def get_field(v, H=None):
+    return field(STAMP, round(v["lat"], 3), round(v["lon"], 3), H or v["H"], v["mirror"], v["clean"])
+
+
+def run(v, kind, dni, T_air, full=False):
+    """one plant. Returns numbers instead of arrays with one value"""
+    c = one_cycle(STAMP, kind, **cycle_args(v)) if kind else None
+    r = E.plants(get_field(v), dni, T_air, v["P"] * 1e6, v["SM"], v["hours"], cyc=c, eta=v["eta"] / 100, T_hot=float(v["T_hot"]), T_cold=float(v["T_cold"]),
+                 dni_design=float(v["dni_design"]), prices=prices(v), full=full)
+    o = {k: (x[0] if k not in ("parts", "heat", "elec", "level") else x) for k, x in r.items()}
+    o["parts"] = {k: float(x[0]) for k, x in r["parts"].items()}
+    if full:
+        o.update({k: r[k][:, 0].astype(float) for k in ("heat", "elec", "level")})
+    if c:
+        m = v["P"] * 1e6 / c["w"]
+        o.update(cycle=c, flow=m, recup=m * c["q_rec"] / 1e6, ua=m * sum(c["ua"]) / 1e6)
+    return o
+
+
+OUT = {"GWh": ("Electricity, GWh per year", 1, "{:.1f}"), "CF": ("Capacity factor", 1, "{:.3f}"), "eta": ("Efficiency of the power block, %", 100, "{:.2f}"), "n": ("Heliostats", 1, "{:,.0f}"),
+       "salt": ("Salt, t", 1, "{:,.0f}"), "area": ("Receiver area, m²", 1, "{:,.0f}"), "eta_rec": ("Receiver efficiency", 1, "{:.3f}"), "land": ("Land of the circle, km²", 1, "{:.2f}"),
+       "lost": ("Heat not used, %", 1, "{:.1f}"), "T_cold": ("Cold salt, °C", 1, "{:.0f}"), "recup": ("Heat in the recuperators, MW", 1, "{:.0f}"), "ua": ("Size of the recuperators UA, MW/K", 1, "{:.2f}"),
+       "flow": ("CO₂ flow, kg/s", 1, "{:.0f}"), "capex": ("Investment, million USD", 1e-6, "{:.0f}"), "LCOE": ("Cost of electricity, USD/MWh", 1, "{:.0f}")}
+
+
+CYCLE_ONLY = ("eta", "salt", "T_cold", "recup", "ua", "flow", "eta_rec")          # these do not need places for the mirrors
+
+
+def why_not(v, kind, r):
+    if r["ok"]:
+        return ""
+    if r["n"] >= get_field(v).places() - 1:
+        return f"There are not enough places for the mirrors around a tower of {v['H']} m. Make the tower higher, the solar multiple smaller or the plant smaller."
+    if kind and not r["cycle"]["ok"]:
+        return "This CO₂ cycle does not work with this salt. The turbine inlet must be at least 10 K colder than the hot salt, and the salt must be warmer than the CO₂ at every place of the heater."
+    return "This design is not possible."
+
+
+kind = BLOCKS[V["block"]]
+step = st.segmented_control("Step", STEPS, default=STEPS[0], key="pd_step", label_visibility="collapsed") or STEPS[0]
+
+# ================================================================ 1
+if step == STEPS[0]:
+    with st.expander("Start with the results of your notebooks (tower_design.json and sco2_cycle.json)"):
+        st.markdown("The two files are in your Google Drive, in the folder `countries/<your code>`. The app takes your values and later compares its results with yours.")
+        up = st.file_uploader("Your files", type="json", accept_multiple_files=True, label_visibility="collapsed")
+
+        def take():
+            for f in up:
+                try:
+                    j = json.loads(f.getvalue())
+                except Exception:
+                    continue
+                if "solar_multiple" in j:
+                    S["pd_nb2"] = j
+                    for a, b, fn in (("lat", "lat", float), ("lon", "lon", float), ("P", "power_MW", float), ("eta", "cycle_efficiency", lambda x: 100 * x), ("SM", "solar_multiple", float), ("hours", "storage_h", float),
+                                     ("H", "tower_m", int), ("mirror", "mirror_m2", int), ("T_hot", "T_hot", int), ("T_cold", "T_cold", int), ("dni_map", "DNI_map_kWh_m2", int), ("country", "country", str), ("why", "why_here", str)):
+                        if b in j:
+                            S["pd_" + a] = fn(j[b])
+                    S["pd_source"] = SOURCES_H[1]
+                    S["pd_block"] = list(BLOCKS)[0]
+                elif "table" in j:
+                    S["pd_nb3"] = j
+                    for a, b, f_ in (("T1", "T1_C", 1), ("T4", "T_turbine_C", 1), ("eta_c", "eta_compressor", 100), ("eta_t", "eta_turbine", 100), ("pinch", "pinch_K", 1)):
+                        if b in j:
+                            S["pd_" + a] = float(j[b]) * f_
+        st.button("Use these files", on_click=take, disabled=not up, type="primary")
+    a, b = st.columns([1, 2], gap="large")
+    with a:
+        st.subheader("Place")
+        c = st.columns(2)
+        num("Latitude, °N", "lat", -60.0, 60.0, 0.01, where=c[0]); num("Longitude, °E", "lon", -180.0, 180.0, 0.01, where=c[1])
+        st.selectbox("Hourly sunlight", SOURCES_H, key="pd_source")
+        if S["pd_source"] == SOURCES_H[2]:
+            f = st.file_uploader("nasa_....json", type="json")
+            if f:
+                try:
+                    S["pd_upload_data"], S["pd_upload_name"] = read_nasa(json.loads(f.getvalue())), f.name
+                except Exception:
+                    st.error("This is not the hourly NASA file. Notebook 02 saves it with the name nasa_<lat>_<lon>_2023.json.")
+        num("DNI of the solar map, kWh/m² per year", "dni_map", 0, 3500, 10, "The value that notebook 02 prints for your place. The hours are scaled to this sum. 0: do not scale.")
+        st.subheader("Plant")
+        st.selectbox("Power block", list(BLOCKS), key="pd_block", help="The values of the CO₂ cycle are in step 2.")
+        num("Electric power, MW", "P", 5.0, 150.0, 5.0)
+        if kind is None:
+            num("Efficiency of the power block, %", "eta", 20.0, 55.0, 0.5)
+        c = st.columns(2)
+        num("Solar multiple", "SM", 1.0, 6.0, 0.1, "Heat of the receiver at noon on 21 March, divided by the heat that the power block needs", c[0]); num("Storage, hours", "hours", 0.0, 18.0, 1.0, None, c[1])
+        num("Tower height, m", "H", 80, 300, 10, None, c[0]); num("One mirror, m²", "mirror", 20, 200, 10, None, c[1])
+        num("Clean mirrors, %", "clean", 60, 100, 1, "Share of the light that dust leaves", c[0]); num("DNI at the design point, W/m²", "dni_design", 500, 1000, 10, None, c[1])
+        num("Hot salt, °C", "T_hot", 450, 750, 5, "Solar salt breaks down above about 600 °C", c[0])
+        if kind is None:
+            num("Cold salt, °C", "T_cold", 260, 450, 5, None, c[1])
+    with b:
+        dni, T_air, raw, src = sunlight()
+        r = run(V, kind, dni, T_air, full=True)
+        bad = why_not(V, kind, r)
+        if bad:
+            st.error(bad)
+        else:
+            m = st.columns(4)
+            m[0].metric("Electricity per year", f"{r['GWh']:.0f} GWh"); m[1].metric("Capacity factor", f"{r['CF']:.2f}"); m[2].metric("Heliostats", f"{r['n']:,}"); m[3].metric("Salt", f"{r['salt']:,.0f} t")
+            m = st.columns(4)
+            m[0].metric("Receiver", f"{r['area']:.0f} m²"); m[1].metric("Hot tank", f"{r['volume']:,.0f} m³"); m[2].metric("Land of the circle", f"{r['land']:.1f} km²"); m[3].metric("Heat not used", f"{r['lost']:.1f} %")
+            F = get_field(V); n = int(r["n"])
+            c1, c2 = st.columns(2)
+            with c1:
+                f = go.Figure([go.Scattergl(x=F.X[n:], y=F.Y[n:], mode="markers", marker=dict(size=2, color="#D5DFE2"), name="free place", hoverinfo="skip"),
+                               go.Scattergl(x=F.X[:n], y=F.Y[:n], mode="markers", marker=dict(size=3, color=100 * F.eff_year[:n], colorscale="Viridis", colorbar=dict(title="%", thickness=12)), name="mirror", hovertemplate="%{x:.0f} m east, %{y:.0f} m north<br>%{marker.color:.1f} %"),
+                               go.Scatter(x=[0], y=[0], mode="markers", marker=dict(symbol="triangle-up", size=12, color="#C0392B"), name="tower")])
+                f.update_yaxes(scaleanchor="x", title="north, m"); f.update_xaxes(title="east, m")
+                st.markdown("**Mirror field**, efficiency of the year"); chart(f, 420, showlegend=False)
+            with c2:
+                mon = [r["elec"][E.MONTH == i].sum() / 1e9 for i in range(12)]
+                f = go.Figure(go.Bar(x=list(range(1, 13)), y=mon, marker_color=TEAL, hovertemplate="month %{x}: %{y:.1f} GWh<extra></extra>"))
+                f.update_xaxes(title="month", dtick=1); f.update_yaxes(title="GWh", gridcolor="#E3EAEC")
+                st.markdown("**Electricity of each month**"); chart(f, 420)
+            day = st.slider("Four days from day", 1, 361, 172, help="Day 172 is 21 June, day 355 is 21 December")
+            i = slice((day - 1) * 24, (day + 3) * 24); x = (np.arange(96) + V["lon"] / 15 + .5)
+            f = go.Figure([go.Scatter(x=x, y=r["heat"][i] / 1e6, fill="tozeroy", line=dict(color="#E9A820"), name="heat from the receiver, MW"), go.Scatter(x=x, y=r["elec"][i] / 1e6, line=dict(color=TEAL, shape="hv", width=3), name="electricity, MW"),
+                           go.Scatter(x=x, y=100 * r["level"][i], line=dict(color=ORANGE, dash="dash"), name="tank, %")])
+            f.update_xaxes(title="solar time, h", dtick=12, gridcolor="#E3EAEC"); f.update_yaxes(gridcolor="#E3EAEC"); chart(f, 320)
+            st.caption(f"Sunlight: {src}. NASA sum {raw:.0f} kWh/m² per year, used here {dni.sum() / 1000:.0f} kWh/m². {NOTE}")
+            nb = S.get("pd_nb2")
+            if nb and kind is None:
+                st.subheader("Your notebook and the app")
+                T = [(t, nb.get(k), q) for t, k, q in (("Heliostats", "heliostats", r["n"]), ("Receiver, m²", "receiver_m2", r["area"]), ("Salt, t", "salt_t", r["salt"]), ("Electricity, GWh", "GWh_year", r["GWh"]), ("Capacity factor", "capacity_factor", r["CF"])) if nb.get(k)]
+                st.dataframe([{"": t, "Notebook 02": f"{p:,.4g}", "App": f"{q:,.4g}", "Difference": f"{100 * (q / p - 1):+.1f} %"} for t, p, q in T], hide_index=True, width="stretch")
+                if all(abs(q / p - 1) < 0.02 for t, p, q in T):
+                    st.success("The two results agree. You can trust your own code.")
+                else:
+                    st.warning("The results differ by more than 2 %. Did you change a value here, or another constant in the notebook? Find the reason before you go on.")
+
+# ================================================================ 2
+elif step == STEPS[1]:
+    a, b = st.columns([1, 2], gap="large")
+    with a:
+        k2 = {"Simple recuperated cycle": "simple", "Recompression cycle": "recompression"}
+        name = st.radio("Cycle", list(k2), index=int(kind == "recompression"), key=f"pd_cyc_{kind}")
+        kc = k2[name]
+        num("Compressor inlet T1, °C", "T1", 32.0, 60.0, 1.0, "In a hot country with air cooling: about 12 K above the air")
+        c = st.columns(2)
+        num("Low pressure, bar", "p_low", 75.0, 130.0, 1.0, None, c[0]); num("High pressure, bar", "p_high", 150.0, 320.0, 5.0, None, c[1])
+        num("Turbine inlet, °C", "T4", 400.0, 735.0, 5.0, "At least 10 K below the hot salt", c[0]); num("Pinch of the recuperators, K", "pinch", 5.0, 70.0, 1.0, "Smallest temperature difference inside", c[1])
+        num("Compressor efficiency, %", "eta_c", 60.0, 95.0, 1.0, None, c[0]); num("Turbine efficiency, %", "eta_t", 60.0, 97.0, 1.0, None, c[1])
+        if kc == "recompression":
+            num("Split to the second compressor, %", "split", 5.0, 50.0, 1.0)
+        st.button("Use this cycle in the plant", type="primary", on_click=lambda: S.update(pd_block=[q for q, w in BLOCKS.items() if w == kc][0]), disabled=kind == kc)
+        if kind == kc:
+            st.caption("The plant uses this cycle.")
+    with b:
+        cy = one_cycle(STAMP, kc, **cycle_args(V))
+        dni, T_air, raw, src = sunlight()
+        r = run(V, kc, dni, T_air)
+        m = st.columns(4)
+        m[0].metric("Cycle efficiency", f"{100 * cy['eta']:.1f} %"); m[1].metric("Net work", f"{cy['w'] / 1000:.1f} kJ/kg"); m[2].metric("CO₂ flow", f"{r['flow']:.0f} kg/s"); m[3].metric("Recuperators", f"{r['recup']:.0f} MW", help=f"UA = {r['ua']:.1f} MW/K")
+        bad = why_not(V, kc, r)
+        if bad:
+            st.error(bad)
+        f = go.Figure(); s, t = E.dome(); f.add_trace(go.Scatter(x=s, y=t, line=dict(color="#B7C4C8", width=1), name="liquid and gas", hoverinfo="skip"))
+        for (n_, s, t), cl in zip(E.ts_lines(cy), [GREY, TEAL, ORANGE, GREY, TEAL, "#4C9FB5"] if kc == "simple" else [GREY, TEAL, TEAL, ORANGE, GREY, TEAL, TEAL, "#4C9FB5", "#8E6BBF"]):
+            f.add_trace(go.Scatter(x=s, y=t, line=dict(color=cl, width=3), name=n_, hovertemplate="s %{x:.3f} kJ/(kg K), %{y:.0f} °C"))
+        tab = E.table(cy)
+        f.add_trace(go.Scatter(x=[q["s, kJ/(kg K)"] for q in tab], y=[q["T, °C"] for q in tab], mode="markers+text", text=["" if q["state"] in ("3a", "3b") else q["state"] for q in tab], textposition="top center", textfont=dict(size=16), marker=dict(size=7, color=INK), name="states"))
+        f.update_xaxes(title="entropy, kJ/(kg K)", gridcolor="#E3EAEC"); f.update_yaxes(title="temperature, °C", gridcolor="#E3EAEC"); chart(f, 460, showlegend=False)
+        st.dataframe(pd.DataFrame(tab).round(3), hide_index=True, width="stretch")
+        if not bad:
+            st.markdown("**The same solar tower with this cycle**")
+            m = st.columns(4)
+            m[0].metric("Cold salt", f"{r['T_cold']:.0f} °C"); m[1].metric("Salt", f"{r['salt']:,.0f} t"); m[2].metric("Heliostats", f"{r['n']:,}"); m[3].metric("Electricity per year", f"{r['GWh']:.0f} GWh")
+        nb = S.get("pd_nb3")
+        if nb:
+            row = next((q for q in nb["table"] if q["cycle"] == kc), None)
+            if row:
+                st.subheader("Your notebook and the app")
+                st.markdown(f"Notebook 03 found **{100 * row['efficiency']:.1f} %** with its best low pressure" + (" and split" if kc == "recompression" else "") + f". The app has **{100 * cy['eta']:.1f} %** for the values on the left. Type the values of your best point to compare.")
+                if abs(cy["eta"] - row["efficiency"]) < 0.004:
+                    st.success("The two results agree.")
+        st.caption(NOTE)
+
+# ================================================================ 3
+elif step == STEPS[2]:
+    X = {"SM": ("Solar multiple", 1.0, 6.0, 1.0, 4.0, 0), "hours": ("Storage, h", 0.0, 18.0, 0.0, 15.0, 0), "H": ("Tower height, m", 80.0, 300.0, 140.0, 240.0, 0), "clean": ("Clean mirrors, %", 60.0, 100.0, 80.0, 98.0, 0),
+         "P": ("Electric power, MW", 5.0, 150.0, 20.0, 60.0, 0), "T1": ("Compressor inlet, °C", 32.0, 60.0, 32.0, 55.0, 1), "p_low": ("Low pressure, bar", 75.0, 130.0, 75.0, 120.0, 1), "p_high": ("High pressure, bar", 150.0, 320.0, 180.0, 300.0, 1),
+         "T4": ("Turbine inlet, °C", 400.0, 735.0, 450.0, 550.0, 1), "split": ("Split, %", 5.0, 50.0, 10.0, 45.0, 1), "pinch": ("Pinch of the recuperators, K", 5.0, 70.0, 5.0, 50.0, 1), "eta_c": ("Compressor efficiency, %", 60.0, 95.0, 75.0, 92.0, 1), "eta_t": ("Turbine efficiency, %", 60.0, 97.0, 80.0, 95.0, 1)}
+    if kind is None:
+        st.info("The plant has a power block with a fixed efficiency. Choose a CO₂ cycle in step 1 or 2 to study its values too.")
+        X = {k: v for k, v in X.items() if not v[5]}
+    if kind == "simple":
+        X.pop("split")
+    names = {k: v[0] for k, v in X.items()}
+    st.markdown("Change one value and keep all others. Choose a second value to get more curves. Everything is sized again for each point: mirrors, receiver, tank and heat exchangers.")
+    c = st.columns([2, 1, 1, 1])
+    x = c[0].selectbox("Value to change", list(X), format_func=names.get, key=f"pd_x_{kind}")
+    lo = c[1].number_input("from", X[x][1], X[x][2], X[x][3], key=f"pd_lo_{x}"); hi = c[2].number_input("to", X[x][1], X[x][2], X[x][4], key=f"pd_hi_{x}"); n = c[3].number_input("points", 3, 25, 9)
+    c = st.columns([2, 3])
+    y = c[0].selectbox("Second value", ["none"] + [k for k in X if k != x], format_func=lambda k: names.get(k, "none"), key=f"pd_y_{kind}")
+    ys = c[1].text_input("Values of the second value, up to 4, with a space between them", key=f"pd_ys_{y}", placeholder="for example 5 10 15", disabled=y == "none")
+    free = kind == "recompression" and "split" not in (x, y) and st.checkbox("Search the best split for each point (slower)", True)
+    show = st.multiselect("Show", [k for k in OUT if kind or k not in ("recup", "ua", "flow")], default=(["eta", "salt"] if X[x][5] else ["GWh", "LCOE"]), format_func=lambda k: OUT[k][0], max_selections=4, key=f"pd_show_{X[x][5]}_{kind}")
+    if st.button("Run the study", type="primary"):
+        try:
+            second = [None] if y == "none" else [float(q) for q in ys.replace(",", " ").split()][:4]
+            assert second and lo < hi and all(q is None or X[y][1] <= q <= X[y][2] for q in second)
+        except Exception:
+            st.error("Check the values. " + (f"{names[y]} must be between {X[y][1]:g} and {X[y][2]:g}. " if y != "none" else "") + "The first range must go from a small to a large value.")
+            st.stop()
+        dni, T_air, raw, src = sunlight()
+        rows, pts, bar = [], np.linspace(lo, hi, int(n)), st.progress(0.0, "Calculating ...")
+        for iy, q in enumerate(second):
+            for ix, p in enumerate(pts):
+                v = {**V, x: float(p)}
+                if q is not None:
+                    v[y] = q
+                v["T_hot"] = max(v["T_hot"], v["T4"] + 15) if "T4" in (x, y) else v["T_hot"]
+                if free:
+                    v["split"] = max(np.arange(10, 46, 5.0), key=lambda s: one_cycle(STAMP, kind, **cycle_args({**v, "split": float(s)}))["eta"])
+                r = run(v, kind, dni, T_air)
+                rows.append({names[x]: round(float(p), 4), **({names[y]: q} if q is not None else {}), **({"Best split, %": v["split"]} if free else {}), **{OUT[k][0]: (float(r[k]) * OUT[k][1] if r["ok"] or (k in CYCLE_ONLY and kind and r["cycle"]["ok"]) else np.nan) for k in OUT if k in r}})
+                bar.progress((iy * len(pts) + ix + 1) / len(second) / len(pts), "Calculating ...")
+        bar.empty()
+        S["pd_study"] = dict(rows=rows, x=names[x], y=names[y] if y != "none" else None, base={k: V[k] for k in DEFAULT if not k.startswith("pr_")}, block=V["block"], src=src, T4="T4" in (x, y))
+    sd = S.get("pd_study")
+    if sd:
+        d = pd.DataFrame(sd["rows"])
+        st.subheader(f"Result: {sd['x']}" + (f" and {sd['y']}" if sd["y"] else ""))
+        st.caption(f"Power block: {sd['block']}. All other values as in steps 1 and 2 when you pressed the button.")
+        cols = st.columns(2)
+        for i, k in enumerate([q for q in show if OUT[q][0] in d]):
+            f = go.Figure()
+            for g, cl in zip(sorted(d[sd["y"]].unique()) if sd["y"] else [None], [TEAL, ORANGE, "#8E6BBF", "#1D5C8F"]):
+                e = d if g is None else d[d[sd["y"]] == g]
+                f.add_trace(go.Scatter(x=e[sd["x"]], y=e[OUT[k][0]], mode="lines+markers", line=dict(color=cl, width=3), name="" if g is None else f"{sd['y']}: {g:g}"))
+            f.update_xaxes(title=sd["x"], gridcolor="#E3EAEC"); f.update_yaxes(title=OUT[k][0], gridcolor="#E3EAEC")
+            with cols[i % 2]:
+                chart(f, 360, showlegend=bool(sd["y"]))
+        if d[OUT["GWh"][0]].isna().any():
+            st.warning("Empty points are not possible: not enough places for the mirrors, or the CO₂ cycle does not fit to the salt.")
+        if sd["T4"]:
+            st.caption("The hot salt is always at least 15 K warmer than the turbine inlet. Above 600 °C this needs another salt than solar salt, and its data are not in this model.")
+        st.dataframe(d.round(3), hide_index=True, width="stretch")
+        st.markdown("**Stop and think.** Where is the best point? How steep is the curve next to it? Which physical reason makes the curve turn?")
+        st.caption(NOTE)
+
+# ================================================================ 4
+elif step == STEPS[3]:
+    st.markdown("The computer finds the best number, but only for the question that you ask, and only as good as the model and the prices.")
+    if not st.checkbox("I finished notebooks 02 and 03, and I compared their results with this app.", key="pd_agree"):
+        st.info("First your own code, then the optimizer. Compare your results in steps 1 and 2, then tick the box.")
+        st.stop()
+    GO = {"Highest efficiency of the CO₂ cycle": "eta", "Fewest mirrors for the electricity": "GWh_per_1000", "Lowest cost: field, tank and tower": "LCOE", "Lowest cost: everything, also the cycle": "whole"}
+    if kind is None:
+        GO = {k: v for k, v in GO.items() if v in ("GWh_per_1000", "LCOE")}
+        st.caption("Choose a CO₂ cycle in step 1 or 2 to optimize the cycle too.")
+    goal = GO[st.radio("What is the best design?", list(GO), key=f"pd_goal_{kind}")]
+    FREE = {"eta": "Free: low pressure" + (" and split" if kind == "recompression" else "") + ". All other values stay as in step 2.", "GWh_per_1000": "Free: solar multiple, storage and tower height. Without a smallest capacity factor the answer is a plant without a tank, so you must ask for one.",
+            "LCOE": "Free: solar multiple, storage and tower height. The power block stays as it is.", "whole": "Free: low pressure" + (", split" if kind == "recompression" else "") + ", pinch of the recuperators, solar multiple, storage and tower height."}
+    st.markdown(FREE[goal])
+    if goal != "eta":
+        c = st.columns(3)
+        num("Smallest capacity factor, %", "cf_min", 0, 90, 5, None, c[0]); num("Largest land, km² (0: no limit)", "land_max", 0.0, 50.0, 0.5, None, c[1])
+        Hs = c[2].slider("Tower heights to test, m", 100, 300, (140, 260), 20)
+    if goal in ("LCOE", "whole"):
+        with st.expander("Prices and their sources. Check them and use better ones for your country", expanded=False):
+            st.markdown("The start values come from public reports, mostly for the USA and in dollars of 2017 to 2021. **They are not prices of your country.** Write your own source below.")
+            c = st.columns(3)
+            P_ = (("mirror", "Mirrors, USD/m²", 0.0, 500.0, 1.0), ("site", "Land work, USD/m² of mirrors", 0.0, 100.0, 1.0), ("salt_t", "Salt and tanks, USD per t of salt", 0.0, 10000.0, 50.0), ("steam_block", "Fixed power block, USD/kW", 0.0, 5000.0, 10.0),
+                  ("bop", "Other equipment, USD/kW", 0.0, 2000.0, 10.0), ("heater_UA", "Salt to CO₂ heater, USD per W/K", 0.0, 20.0, 0.1), ("contingency", "Unforeseen, %", 0.0, 50.0, 1.0), ("epc", "Engineering and owner, %", 0.0, 50.0, 1.0),
+                  ("om_fixed", "Operation, USD/kW per year", 0.0, 300.0, 1.0), ("om_var", "Operation, USD/MWh", 0.0, 50.0, 0.5), ("interest", "Interest, % per year", 0.0, 20.0, 0.5), ("years", "Life of the plant, years", 5.0, 40.0, 1.0))
+            for i, (k, t, l, h, s_) in enumerate(P_):
+                num(t, "pr_" + k, l, h, s_, where=c[i % 3])
+            st.text_input("Your source for changed prices", key="pd_price_source")
+            st.markdown("""
+| Part | Start value | Source |
+|---|---|---|
+| Mirrors | 127 USD/m² | [NREL/TP-7A40-80482 (2022)](https://www.nrel.gov/docs/fy22osti/80482.pdf) |
+| Land work, other equipment, fixed (steam) power block, unforeseen, engineering, operation | 16 USD/m², 290 and 1 040 USD/kW, 7 %, 13 %, 66 USD/kW and 3.5 USD/MWh | [NREL/TP-5500-72856 (2019), Table 3](https://www.nrel.gov/docs/fy19osti/72856.pdf) |
+| Salt and tanks | 22 USD/kWh of heat, the same report. Here changed to 2 547 USD/t, because 1 kWh needs 8.6 kg of salt between 290 °C and 565 °C | own calculation |
+| Tower | 3 000 000 · exp(0.0113 · height) | start values of the program SAM ([NREL-PySAM 8.0.0](https://pypi.org/project/NREL-PySAM/)) |
+| Receiver | 103 000 000 · (area / 1571)^0.7 | the same |
+| CO₂ turbine, compressors, generator, recuperators, air cooler | power laws, with their installation factors | [Weiland, Lance, Pidaparti (2019)](https://www.osti.gov/servlets/purl/1601743), [slides](https://www.osti.gov/servlets/purl/1640798). Uncertainty between −40 % and +48 % |
+| Salt to CO₂ heater | 3.5 USD per W/K | [Carlson and others (2017)](https://www.osti.gov/servlets/purl/1427953). The authors say that no reliable price exists. **This is the weakest number** |
+| Interest and life | 7 %, 25 years | teaching values, no source |
+
+No change of prices since these years, no tax, no price for the land.
+""")
+    sig = json.dumps([goal, kind, {k: V[k] for k in DEFAULT if k not in ("agree", "why", "country", "price_source")}, Hs if goal != "eta" else 0], default=str)
+    if st.button("Find the best design", type="primary"):
+        dni, T_air, raw, src = sunlight()
+        bar = st.progress(0.0, "Searching ...")
+        tell = lambda p: bar.progress(min(1.0, float(p)), "Searching ...")
+        now = run(V, kind, dni, T_air)
+        a = cycle_args(V)
+        if goal == "eta":
+            a.pop("p_low"); a.pop("split")
+            best, grid = E.best_cycle(kind, tell=tell, **a)
+            res = dict(best={"p_low": best["p_low"], **({"split": 100 * best["split"]} if kind == "recompression" else {})}, grid=grid, eta=best["eta"], ok=best["ok"])
+        else:
+            Fs = [get_field(V, h) for h in range(Hs[0], Hs[1] + 1, 20)]
+            arg = dict(cf_min=V["cf_min"] / 100, land_max=V["land_max"] or None, prices=prices(V), dni_design=float(V["dni_design"]))
+            if goal == "whole":
+                for q in ("p_low", "split", "pinch"):
+                    a.pop(q)
+                w = E.best_whole(kind, Fs, dni, T_air, V["P"] * 1e6, tell=tell, **arg, **a)
+                D, b = (w["designs"], w["best"]) if w else (None, None)
+            else:
+                D, b, good, shape = E.best_plant(goal, Fs, dni, T_air, V["P"] * 1e6, cyc=one_cycle(STAMP, kind, **a) if kind else None, eta=V["eta"] / 100, T_hot=float(V["T_hot"]), T_cold=float(V["T_cold"]), **arg)
+                w = dict(good=good, shape=shape)
+            if b is None:
+                res = dict(ok=False)
+            else:
+                res = dict(ok=True, best={"SM": float(D["SM"][b]), "hours": float(D["hours"][b]), "H": int(D["H"][b])}, shape=w["shape"], good=w["good"], goal=goal, sm=E.SMS, hrs=E.HRS, Hs=[f.H for f in Fs], v=np.where(w["good"], D[goal if goal != "whole" else "LCOE"], np.nan))
+                if goal == "whole":
+                    cy = w["cycle"]
+                    res["best"].update(p_low=cy["p_low"], pinch=cy["pinch"], **({"split": 100 * cy["split"]} if kind == "recompression" else {}))
+                    res["cloud"] = [(100 * q["eta"], float(l), q["pinch"], q["p_low"]) for q, l, o in zip(w["cycles"], w["cycle_LCOE"], w["cycle_ok"]) if o]
+        if res["ok"]:
+            res["new"] = run({**V, **res["best"]}, kind, dni, T_air); res["now"] = now; res["now_v"] = {k: V[k] for k in res["best"]}; res["now_ok"] = bool(now["ok"])
+        bar.empty()
+        S["pd_opt"] = dict(res, sig=sig, name=[k for k, q in GO.items() if q == goal][0], g=goal, kind=kind, block=V["block"], cf_min=V["cf_min"], land_max=V["land_max"])
+    o = S.get("pd_opt")
+    if o and o["g"] == goal and o["kind"] == kind:
+        if not o["ok"]:
+            st.error("No design fulfils your conditions. Lower the capacity factor, allow more land or higher towers.")
+            st.stop()
+        if all(abs(V[k] - v) < 0.06 for k, v in o["best"].items()):
+            st.success("The plant uses this design now. Look at it in step 1 and download it in step 5.")
+        elif o["sig"] != sig:
+            st.warning("You changed a value after this search. Press the button again.")
+        LAB = {"SM": ("Solar multiple", "{:.2f}"), "hours": ("Storage, h", "{:.0f}"), "H": ("Tower height, m", "{:.0f}"), "p_low": ("Low pressure, bar", "{:.1f}"), "split": ("Split, %", "{:.1f}"), "pinch": ("Pinch, K", "{:.1f}")}
+        st.subheader("Best design and your present design")
+        T = [{"": LAB[k][0], "Now": LAB[k][1].format(o["now_v"][k]), "Best": LAB[k][1].format(v)} for k, v in o["best"].items()]
+        T += [{"": OUT[k][0], "Now": OUT[k][2].format(OUT[k][1] * o["now"][k]) if o["now_ok"] else "not possible", "Best": OUT[k][2].format(OUT[k][1] * o["new"][k])} for k in ("eta", "n", "salt", "GWh", "CF", "recup", "capex", "LCOE") if k in o["new"]]
+        o["table"] = T
+        st.dataframe(T, hide_index=True, width="stretch")
+
+        def use():
+            for k, v in o["best"].items():
+                S["pd_" + k] = type(DEFAULT[k])(round(v, 1) if k != "SM" else v)
+        st.button("Use the best design in the plant", on_click=use)
+        if goal == "eta":
+            g = o["grid"]; e = 100 * np.array(g["eta"]); e[e < 0] = np.nan
+            if kind == "simple":
+                f = go.Figure(go.Scatter(x=g["p"], y=e[0], mode="lines+markers", line=dict(color=TEAL, width=3), name="efficiency")); f.update_yaxes(title="efficiency, %", gridcolor="#E3EAEC")
+            else:
+                f = go.Figure(go.Contour(x=g["p"], y=100 * np.array(g["x"]), z=e, colorscale="Viridis", contours=dict(showlabels=True), colorbar=dict(title="%"))); f.update_yaxes(title="split, %")
+            f.add_trace(go.Scatter(x=[o["best"]["p_low"]], y=[100 * o["eta"] if kind == "simple" else o["best"]["split"]], mode="markers", marker=dict(symbol="star", size=18, color=ORANGE, line=dict(color="white", width=1)), name="best"))
+            f.update_xaxes(title="low pressure, bar"); chart(f, 440, showlegend=False)
+            ok = np.nanmax(e, 0) > 100 * o["eta"] - 0.5; p = np.array(g["p"])[ok]
+            if len(p):
+                box(f"With a low pressure between {p.min():.0f} and {p.max():.0f} bar the efficiency stays within 0.5 percentage points of the best value" + (", if the split is adapted" if kind == "recompression" else "") + ". The best point is " + ("flat, so an exact value is not important." if np.ptp(p) >= 15 else "narrow, so the choice of the pressure matters."))
+        else:
+            A = o["v"].reshape(o["shape"]); iH = o["Hs"].index(o["best"]["H"]); less = goal != "GWh_per_1000"
+            bv = np.nanmin(A) if less else np.nanmax(A)
+            lab = "USD/MWh" if less else "GWh per 1000 mirrors"
+            c1, c2 = st.columns([3, 2])
+            with c1:
+                f = go.Figure(go.Contour(x=o["hrs"], y=o["sm"], z=A[iH], colorscale="Viridis_r" if less else "Viridis", contours=dict(showlabels=True, **({"start": float(bv), "end": float(bv * 1.6), "size": float(bv * 0.05)} if less else {})), colorbar=dict(title=lab)))
+                f.add_trace(go.Scatter(x=[o["best"]["hours"]], y=[o["best"]["SM"]], mode="markers", marker=dict(symbol="star", size=18, color=ORANGE, line=dict(color="white", width=1)), name="best"))
+                f.update_xaxes(title="storage, h"); f.update_yaxes(title="solar multiple"); st.markdown(f"**All fields and tanks, tower {o['best']['H']} m** ({lab})"); chart(f, 440, showlegend=False)
+            with c2:
+                h = [(np.nanmin(q) if less else np.nanmax(q)) if np.isfinite(q).any() else np.nan for q in A]
+                f = go.Figure(go.Bar(x=[f"{q:.0f} m" for q in o["Hs"]], y=h, marker_color=[ORANGE if i == iH else TEAL for i in range(len(h))], text=[f"{q:.0f}" if q == q else "" for q in h]))
+                f.update_yaxes(title=lab, gridcolor="#E3EAEC"); st.markdown("**Best result for each tower height**"); chart(f, 440)
+            near = np.argwhere(A <= 1.02 * bv if less else A >= bv / 1.02)
+            box(f"White areas are not possible or do not fulfil your conditions. {len(near)} designs are not more than 2 % worse than the best one. They have a solar multiple from {o['sm'][near[:, 1]].min():g} to {o['sm'][near[:, 1]].max():g}, a tank from {o['hrs'][near[:, 2]].min():g} to {o['hrs'][near[:, 2]].max():g} hours and a tower from {np.array(o['Hs'])[near[:, 0]].min():.0f} to {np.array(o['Hs'])[near[:, 0]].max():.0f} m. You can choose between them for other reasons, for example land or the evening demand.")
+            edge = [t for t, b_ in (("solar multiple", o["best"]["SM"] >= 6), ("storage", o["best"]["hours"] >= 18), ("tower height", o["best"]["H"] in (o["Hs"][0], o["Hs"][-1]) and len(o["Hs"]) > 1), ("pinch", o["best"].get("pinch", 9) <= 5.5)) if b_]
+            if edge:
+                st.warning(f"The best value is at the limit of the search: {', '.join(edge)}. The real best point can be outside. Say this in your article.")
+            if goal == "whole":
+                q = np.array(o["cloud"])
+                f = go.Figure(go.Scatter(x=q[:, 0], y=q[:, 1], mode="markers", marker=dict(size=8, color=q[:, 2], colorscale="Viridis", colorbar=dict(title="pinch, K")), customdata=q[:, 3], hovertemplate="efficiency %{x:.1f} %<br>%{y:.1f} USD/MWh<br>low pressure %{customdata:.0f} bar<extra></extra>"))
+                f.update_xaxes(title="cycle efficiency, %", gridcolor="#E3EAEC"); f.update_yaxes(title="USD/MWh", gridcolor="#E3EAEC"); st.markdown("**Each point is one CO₂ cycle, all with the field and tank of the best design.** The cycle with the highest efficiency is not always the cheapest one."); chart(f, 420)
+            if less:
+                q = dict(o["new"]["parts"]); st.markdown("**Investment of the best design, million USD, without unforeseen cost and engineering**")
+                f = go.Figure(go.Bar(x=[v / 1e6 for v in q.values()], y=list(q), orientation="h", marker_color=TEAL, text=[f"{v / 1e6:.0f}" for v in q.values()])); f.update_yaxes(autorange="reversed"); f.update_xaxes(title="million USD", gridcolor="#E3EAEC"); chart(f, 340)
+        st.markdown("**Stop and think.** Change one price or one condition and search again. Does the best design stay the same? If a small change moves it far, the result is weak, and you must say so.")
+        st.caption(NOTE + " A real project uses ray tracing, part load, real offers and a bank.")
+
+# ================================================================ 5
+else:
+    st.markdown("One ZIP file with everything: an Excel table, the figures for your article, the hourly values and `plant_design.json` for your folder on GitHub.")
+    c = st.columns(2)
+    c[0].text_input("Your country", key="pd_country"); c[1].text_input("Name of the design", "design_1", key="pd_name")
+    st.text_area("Why this design? (three or four sentences, with numbers)", key="pd_why")
+    dni, T_air, raw, src = sunlight()
+    r = run(V, kind, dni, T_air, full=True)
+    bad = why_not(V, kind, r)
+    if bad:
+        st.error(bad); st.stop()
+    st.dataframe([{"Result": OUT[k][0], "Value": OUT[k][2].format(OUT[k][1] * r[k])} for k in OUT if k in r], hide_index=True, width="stretch")
+
+    def pack():
+        import matplotlib; matplotlib.use("Agg")
+        from matplotlib.figure import Figure
+        z_, zf = io.BytesIO(), None
+        zf = zipfile.ZipFile(z_, "w", zipfile.ZIP_DEFLATED)
+
+        def png(name, draw, size=(6.4, 4.2)):
+            f = Figure(figsize=size, layout="constrained"); draw(f); b = io.BytesIO(); f.savefig(b, dpi=200, format="png"); zf.writestr(f"figures/{name}.png", b.getvalue())
+        F, n = get_field(V), int(r["n"])
+
+        def f1(f):
+            a = f.subplots(); a.scatter(F.X[n:], F.Y[n:], s=1, color="#D5DFE2"); q = a.scatter(F.X[:n], F.Y[:n], c=100 * F.eff_year[:n], s=2, cmap="viridis"); f.colorbar(q, label="field efficiency, mean of the year, %"); a.plot(0, 0, "r^", ms=9); a.set_aspect("equal"); a.set(xlabel="east, m", ylabel="north, m")
+
+        def f2(f):
+            a = f.subplots(); a.bar(range(1, 13), [r["elec"][E.MONTH == i].sum() / 1e9 for i in range(12)], color=TEAL); a.set(xlabel="month", ylabel="electricity, GWh"); a.set_xticks(range(1, 13))
+
+        def f3(f):
+            for a, d, t in zip(f.subplots(1, 2), (171, 354), ("21 June", "21 December")):
+                i = slice(d * 24, d * 24 + 72); x = np.arange(72) + V["lon"] / 15 + .5
+                a.fill_between(x, r["heat"][i] / 1e6, color="#E9A820", alpha=.5, label="heat, MW"); a.step(x, r["elec"][i] / 1e6, where="mid", color=TEAL, lw=2, label="electricity, MW"); a.plot(x, 100 * r["level"][i], "--", color=ORANGE, label="tank, %"); a.set(title=t, xlabel="solar time, h"); a.legend(fontsize=7)
+        png("mirror_field", f1, (6.4, 5.4)); png("months", f2); png("three_days", f3, (11, 3.8))
+        if kind:
+            def f4(f):
+                a = f.subplots(); a.plot(*E.dome(), color="#B7C4C8", lw=1)
+                for _, s, t in E.ts_lines(r["cycle"]): a.plot(s, t, color=TEAL, lw=2)
+                for q in E.table(r["cycle"]): a.annotate("" if q["state"] in ("3a", "3b") else q["state"], (q["s, kJ/(kg K)"], q["T, °C"]), fontsize=12, fontweight="bold"); a.plot(q["s, kJ/(kg K)"], q["T, °C"], "o", color=INK, ms=4)
+                a.set(xlabel="entropy, kJ/(kg K)", ylabel="temperature, °C")
+            png("Ts_diagram", f4)
+        sd, op = S.get("pd_study"), S.get("pd_opt")
+        if sd:
+            d = pd.DataFrame(sd["rows"])
+            for k in ("eta", "GWh", "salt", "n", "LCOE"):
+                def f5(f, k=k):
+                    a = f.subplots()
+                    for g in (sorted(d[sd["y"]].unique()) if sd["y"] else [None]):
+                        e = d if g is None else d[d[sd["y"]] == g]; a.plot(e[sd["x"]], e[OUT[k][0]], "o-", lw=2, label=None if g is None else f"{sd['y']}: {g:g}", **({"color": TEAL} if g is None else {}))
+                    a.set(xlabel=sd["x"], ylabel=OUT[k][0]); a.grid(alpha=.3)
+                    if sd["y"]: a.legend(fontsize=8)
+                if OUT[k][0] in d:
+                    png(f"study_{k}", f5)
+        if op and op["ok"] and op["g"] != "eta":
+            def f6(f):
+                A = op["v"].reshape(op["shape"])[op["Hs"].index(op["best"]["H"])]; a = f.subplots(); less = op["g"] != "GWh_per_1000"
+                q = a.contourf(op["hrs"], op["sm"], np.minimum(A, 1.6 * np.nanmin(op["v"])) if less else A, 16, cmap="viridis_r" if less else "viridis"); f.colorbar(q, label="USD/MWh" if less else "GWh per 1000 mirrors"); a.plot(op["best"]["hours"], op["best"]["SM"], "*", ms=16, color=ORANGE); a.set(xlabel="storage, h", ylabel="solar multiple", title=f"tower {op['best']['H']} m")
+            png("optimization", f6)
+        elif op and op["ok"]:
+            def f7(f):
+                g = op["grid"]; e = 100 * np.array(g["eta"]); e[e < 0] = np.nan; a = f.subplots()
+                if len(g["x"]) == 1: a.plot(g["p"], e[0], "o-", color=TEAL); a.set_ylabel("efficiency, %")
+                else: q = a.contourf(g["p"], 100 * np.array(g["x"]), e, 16); f.colorbar(q, label="efficiency, %"); a.plot(op["best"]["p_low"], op["best"]["split"], "*", ms=16, color=ORANGE); a.set_ylabel("split, %")
+                a.set_xlabel("low pressure, bar")
+            png("optimization", f7)
+        used = [k for k in DEFAULT if not k.startswith("pr_") and k not in ("agree", "cf_min", "land_max", "price_source", "country", "why") and (kind or k not in CYC) and not (kind and k in ("eta", "T_cold")) and not (kind == "simple" and k == "split")]
+        UNIT = dict(lat="°N", lon="°E", dni_map="kWh/m² per year, 0 = not scaled", P="MW", eta="%", hours="h", H="m", mirror="m²", clean="%", T_hot="°C", T_cold="°C", dni_design="W/m²", T1="°C", p_low="bar", p_high="bar", T4="°C", split="%", eta_c="%", eta_t="%", pinch="K")
+        FULL = dict(lat="Latitude", lon="Longitude", source="Sunlight", dni_map="DNI of the map", P="Electric power", block="Power block", eta="Efficiency of the power block", SM="Solar multiple", hours="Storage", H="Tower height", mirror="One mirror", clean="Clean mirrors", T_hot="Hot salt", T_cold="Cold salt", dni_design="DNI at the design point",
+                    T1="Compressor inlet", p_low="Low pressure", p_high="High pressure", T4="Turbine inlet", split="Split to the second compressor", eta_c="Compressor efficiency", eta_t="Turbine efficiency", pinch="Pinch of the recuperators")
+        PRICE_NAME = dict(mirror="Mirrors, USD/m²", site="Land work, USD/m² of mirrors", tower="Tower, first factor, USD", tower_exp="Tower, exponent, 1/m", receiver="Receiver of the reference area, USD", receiver_ref="Reference area, m²", receiver_exp="Receiver, exponent",
+                          salt_t="Salt and tanks, USD per t of salt", steam_block="Fixed power block, USD/kW", bop="Other equipment, USD/kW", heater_UA="Salt to CO₂ heater, USD per W/K", contingency="Unforeseen, %", epc="Engineering and owner, %",
+                          om_fixed="Operation, USD/kW per year", om_var="Operation, USD/MWh", interest="Interest, % per year", years="Life of the plant, years")
+        x_ = io.BytesIO()
+        with pd.ExcelWriter(x_, engine="xlsxwriter") as w:
+            head = w.book.add_format(dict(bold=True, bg_color="#1F6F78", font_color="white", text_wrap=True, valign="top"))
+
+            def sheet(name, rows):
+                d = pd.DataFrame(rows); d.to_excel(w, sheet_name=name, index=False); s = w.sheets[name]
+                for i, q in enumerate(d.columns):
+                    s.write(0, i, q, head); s.set_column(i, i, min(60, max(12, 2 + max([len(str(q)) // 2] + [len(str(t)) for t in d[q].head(40)]))) if d[q].dtype == object else 15)
+                s.freeze_panes(1, 0)
+            sheet("Results", [{"Result": OUT[k][0], "Value": round(float(OUT[k][1] * r[k]), 4)} for k in OUT if k in r] + [{"Result": "Note", "Value": NOTE}, {"Result": "Sunlight", "Value": src}, {"Result": "Made with", "Value": "MEC 526 Plant designer, Dr. Muhammad Saeed, saeed.aarib@gmail.com"}])
+            sheet("Inputs", [{"Input": FULL[k], "Value": V[k], "Unit": UNIT.get(k, "")} for k in used])
+            sheet("Months", [{"Month": i + 1, "DNI, kWh/m²": round(dni[E.MONTH == i].sum() / 1000, 1), "Electricity, GWh": round(r["elec"][E.MONTH == i].sum() / 1e9, 2)} for i in range(12)])
+            if kind:
+                sheet("CO2 states", [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in q.items()} for q in E.table(r["cycle"])])
+            if sd:
+                sheet("Parametric study", sd["rows"])
+            if op and op["ok"]:
+                sheet("Optimization", [{"Value": "Goal", "Now": "", "Best": op["name"]}, {"Value": "Power block", "Now": "", "Best": op["block"]}] + [{"Value": q[""], "Now": q["Now"], "Best": q["Best"]} for q in op.get("table", [])])
+            sheet("Investment", [{"Part": k, "Million USD": round(v / 1e6, 2)} for k, v in r["parts"].items()] )
+            sheet("Prices", [{"Price": PRICE_NAME[k], "Value": v} for k, v in prices(V).items()] + [{"Price": "Source of changed prices", "Value": V["price_source"] or "start values of the app"}])
+        zf.writestr("plant_design.xlsx", x_.getvalue())
+        zf.writestr("hours.csv", pd.DataFrame({"hour_UTC": np.arange(8760), "DNI_W_m2": dni.round(1), "T_air_C": T_air, "heat_MW": (r["heat"] / 1e6).round(2), "electricity_MW": (r["elec"] / 1e6).round(2), "tank_percent": (100 * r["level"]).round(1)}).to_csv(index=False))
+        out = {"name": S["pd_name"], "country": V["country"], "inputs": {k: V[k] for k in used}, "results": {k: round(float(OUT[k][1] * r[k]), 4) for k in OUT if k in r}, "units": {k: OUT[k][0] for k in OUT if k in r}, "why": V["why"], "sunlight": src, "note": NOTE}
+        if op and op["ok"]:
+            out["optimization"] = {"goal": op["name"], "best": {k: round(float(v), 3) for k, v in op["best"].items()}, "smallest_capacity_factor_percent": op["cf_min"], "largest_land_km2": op["land_max"]}
+        zf.writestr("plant_design.json", json.dumps(out, indent=1, ensure_ascii=False))
+        zf.close()
+        return z_.getvalue()
+    if st.button("Prepare my files", type="primary"):
+        with st.spinner("Drawing the figures and writing the table ..."):
+            S["pd_zip"] = pack()
+    if "pd_zip" in S:
+        st.download_button("Download the ZIP file", S["pd_zip"], file_name="plant_design.zip", mime="application/zip", icon="⬇️")
+        st.caption("The file has the values from the moment when you pressed “Prepare my files”. Press it again after a change.")
+    st.markdown("Put `plant_design.json` and the figures that you use in your country folder on GitHub. In the article, write which values you chose, where the prices come from, and that the model is a first design.")

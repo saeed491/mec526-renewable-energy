@@ -21,6 +21,7 @@ def session_page(n):
 nav = {
     "Course": [P("home", "Home", "🏠", default=True), P("start", "Start here: Colab and GitHub", "🚀"), P("schedule", "Schedule", "📅")],
     "Sessions": [session_page(s[1]) for s in SESSIONS],
+    "Design tools": [P("designer", "Plant designer", "🗼")],
     "Energy atlas": [P("atlas", "Atlas map", "🗺️"), P("countries", "Country data", "🌍")],
 }
 if is_open(1):
