@@ -149,5 +149,62 @@
   "title": "02 Wind map of your country",
   "text": "",
   "file": "02_wind_map.ipynb"
+ },
+ {
+  "id": "s03_v1",
+  "session": 3,
+  "kind": "videos",
+  "title": "5 How wind power works",
+  "text": "One rule, one limit and three speeds."
+ },
+ {
+  "id": "s05_v1",
+  "session": 5,
+  "kind": "videos",
+  "title": "6 Power after sunset",
+  "text": "Mirrors, hot salt and carbon dioxide."
+ },
+ {
+  "id": "s05_d1",
+  "session": 5,
+  "kind": "slides",
+  "title": "Solar tower: from the Sun to hot salt",
+  "text": "",
+  "n": 26,
+  "file": "MEC526_S05_Solar_Tower.pdf"
+ },
+ {
+  "id": "s05_n1",
+  "session": 5,
+  "kind": "notes",
+  "title": "Solar tower and supercritical CO₂ cycle (week 3, both sessions)",
+  "text": "",
+  "n": 16,
+  "file": "MEC526_Solar_Tower_CO2_Notes.docx"
+ },
+ {
+  "id": "s05_b1",
+  "session": 5,
+  "kind": "notebooks",
+  "title": "03 Solar tower",
+  "text": "",
+  "file": "03_solar_tower.ipynb"
+ },
+ {
+  "id": "s06_d1",
+  "session": 6,
+  "kind": "slides",
+  "title": "The supercritical CO₂ cycle",
+  "text": "",
+  "n": 23,
+  "file": "MEC526_S06_CO2_Cycle.pdf"
+ },
+ {
+  "id": "s06_b1",
+  "session": 6,
+  "kind": "notebooks",
+  "title": "04 Supercritical CO₂ cycle",
+  "text": "",
+  "file": "04_sco2_cycle.ipynb"
  }
 ]

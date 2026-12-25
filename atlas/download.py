@@ -19,6 +19,7 @@ SOURCES = {
     "wind": ("Global Wind Atlas 4.0, Technical University of Denmark (DTU), World Bank Group", "https://globalwindatlas.info", "CC BY 4.0"),
     "elevation": ("Copernicus DEM GLO-90", "https://registry.opendata.aws/copernicus-dem/", "free, credit required"),
     "landcover": ("ESA WorldCover 2021 v200", "https://esa-worldcover.org", "CC BY 4.0"),
+    "nasa_power": ("NASA POWER, hourly DNI and air temperature", "https://power.larc.nasa.gov", "free, credit required"),
     "osm": ("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"),
 }
 
