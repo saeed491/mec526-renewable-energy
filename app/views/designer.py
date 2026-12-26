@@ -737,7 +737,10 @@ if step == STEPS[0]:
             for f in up:
                 try:
                     j = json.loads(f.getvalue())
-                    open_work(j) if "plant_designer_work" in j else use_file(j)
+                    if "plant_designer_work" in j:
+                        open_work(j)
+                    else:
+                        use_file(j)
                 except Exception:
                     continue
         st.button("Use these files", on_click=take, disabled=not up, type="primary")

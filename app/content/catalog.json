@@ -128,7 +128,7 @@
   "kind": "notes",
   "title": "Solar tower and supercritical CO₂ cycle (week 2, both sessions)",
   "text": "",
-  "n": 19,
+  "n": 20,
   "file": "Solar_Tower_sCO2_Lecture_Notes.docx"
  },
  {
@@ -140,12 +140,40 @@
   "file": "02_solar_tower.ipynb"
  },
  {
+  "id": "s04_v1",
+  "session": 4,
+  "kind": "videos",
+  "title": "7a From your results to an article: start",
+  "text": "Bring in your two files, compare notebook and app, add the CO₂ cycle, and write your question."
+ },
+ {
+  "id": "s04_v2",
+  "session": 4,
+  "kind": "videos",
+  "title": "7b Studies: curves, maps, power blocks",
+  "text": "How to run a study, choose the graphs, and read them."
+ },
+ {
+  "id": "s04_v3",
+  "session": 4,
+  "kind": "videos",
+  "title": "7c Studies: what matters, how sure, best design",
+  "text": "Sensitivity, range of the cost, losses, the standard set and the optimization."
+ },
+ {
+  "id": "s04_v4",
+  "session": 4,
+  "kind": "videos",
+  "title": "7d From figures to the article",
+  "text": "Figures for a journal, downloads, the Word kit, how to write about a figure, and the limits."
+ },
+ {
   "id": "s04_d1",
   "session": 4,
   "kind": "slides",
   "title": "The supercritical CO₂ cycle",
   "text": "",
-  "n": 99,
+  "n": 108,
   "file": "Session_04_Slides.pdf"
  },
  {

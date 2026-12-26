@@ -97,11 +97,29 @@ def ax_curves(a, c, k, st, rel=False, color=0, label=None):
         a.grid(alpha=.3, lw=.5)
 
 
+def legend(a, size, handles=None, twin=None):
+    """A legend that never lies on a curve: if no corner is free, the axis gets more room at the top."""
+    k = dict(fontsize=size, frameon=False)
+    g = a.legend(handles, [q.get_label() for q in handles], **k) if handles else a.legend(**k)
+    a.figure.figure.draw_without_rendering(); box = g.get_window_extent().padded(3)
+    for b in (a, twin):
+        for q in b.get_lines() if b else ():
+            p = q.get_transform().transform(np.column_stack([np.asarray(z, float) for z in q.get_data()]))
+            if len(p) > 1:
+                t = np.linspace(0, len(p) - 1, 40 * len(p)); p = np.column_stack([np.interp(t, range(len(p)), p[:, m]) for m in (0, 1)])
+                if ((p[:, 0] > box.x0) & (p[:, 0] < box.x1) & (p[:, 1] > box.y0) & (p[:, 1] < box.y1)).any():
+                    h = box.height / a.get_window_extent().height
+                    for z in (a, twin):
+                        if z:
+                            lo, hi = z.get_ylim(); z.set_ylim(lo, lo + (hi - lo) / max(.4, 1 - h - .01))
+                    g.set_loc("upper right"); return
+
+
 def draw_curve(k):
     def f(fig, st, c):
         a = fig.subplots(); ax_curves(a, c, k, st); a.set_ylabel(name(k))
         if c.get("groups"):
-            a.legend(fontsize=st["font"] - 1, frameon=False)
+            legend(a, st["font"] - 1)
     return f
 
 
@@ -111,7 +129,7 @@ def draw_two(k1, k2):
         ax_curves(a, c, k1, st, color=0, label=name(k1)); ax_curves(b, c, k2, {**st, "grid": False}, color=1, label=name(k2))
         a.set_ylabel(name(k1), color=pal[0]); b.set_ylabel(name(k2), color=pal[1]); a.tick_params(axis="y", colors=pal[0]); b.tick_params(axis="y", colors=pal[1])
         if not st["color"]:
-            h = a.get_lines() + b.get_lines(); a.legend(h, [q.get_label() for q in h], fontsize=st["font"] - 1, frameon=False)
+            legend(a, st["font"] - 1, [*a.get_lines(), *b.get_lines()], b)
     return f
 
 
@@ -120,7 +138,7 @@ def draw_rel(keys):
         a = fig.subplots()
         for i, k in enumerate(keys[:6]):
             ax_curves(a, c, k, st, rel=True, color=i, label=name(k))
-        a.axhline(0, color=GREY, lw=.8); a.set_ylabel("change against the present design, %"); a.legend(fontsize=st["font"] - 1.5, frameon=False)
+        a.axhline(0, color=GREY, lw=.8); a.set_ylabel("change against the present design, %"); legend(a, st["font"] - 1.5)
     return f
 
 
@@ -188,7 +206,7 @@ def draw_exergy(fig, st, c):
     w = .8 / len(c["cycles"])
     for i, q in enumerate(c["cycles"]):
         a.barh([j + (i - (len(c["cycles"]) - 1) / 2) * w for j, n in enumerate(N) if n in q["ex"]], [q["ex"][n] for n in N if n in q["ex"]], height=w * .92, color=pal[i], label=f"{q['name'].split(' ')[0]}: efficiency {q['ex_eff']:.1f} %", hatch=None if st["color"] else ("", "//")[i % 2])
-    a.set_yticks(range(len(N)), N); a.invert_yaxis(); a.set_xlabel("exergy lost, MW"); a.legend(fontsize=st["font"] - 1, frameon=False, loc="lower right").set_in_layout(False)
+    a.set_yticks(range(len(N)), N); a.set_ylim(len(N) + 1.1, -.7); a.set_xlabel("exergy lost, MW"); a.legend(fontsize=st["font"] - 1, frameon=False, loc="lower right").set_in_layout(False)
     if st["grid"]:
         a.grid(axis="x", alpha=.3, lw=.5); a.set_axisbelow(True)
 
@@ -206,8 +224,9 @@ def draw_chain(fig, st, c):
 def draw_tq(i, h):
     def f(fig, st, c):
         a = fig.subplots(); q = c["cycles"][i]["tq"][h]; pal = _pal(st); x = [q["MW"] * z for z in q["z"]]
-        a.plot(x, q["hot"], color=pal[4] if st["color"] else "black", lw=1.6, label="hot side"); a.plot(x, q["cold"], color=pal[0] if st["color"] else "#777777", ls="--", lw=1.6, label="cold side"); a.set(xlabel="heat, MW", ylabel="temperature, °C"); a.legend(fontsize=st["font"] - 1, frameon=False)
-        d = np.array(q["hot"]) - np.array(q["cold"]); j = int(d.argmin()); a.annotate(f"{d[j]:.0f} K", (x[j], q["hot"][j]), textcoords="offset points", xytext=(0, 5), fontsize=st["font"] - 1, ha="left" if j < len(x) / 2 else "right", va="bottom")
+        a.plot(x, q["hot"], color=pal[4] if st["color"] else "black", lw=1.6, label="hot side"); a.plot(x, q["cold"], color=pal[0] if st["color"] else "#777777", ls="--", lw=1.6, label="cold side"); a.set(xlabel="heat, MW", ylabel="temperature, °C"); a.set_ylim(a.get_ylim()[0] - .07 * np.ptp(a.get_ylim())); legend(a, st["font"] - 1)
+        d = np.array(q["hot"]) - np.array(q["cold"]); j = int(d.argmin()); first = j < len(x) / 4
+        a.annotate(f"{d[j]:.0f} K", (x[j], q["cold" if first else "hot"][j]), textcoords="offset points", xytext=(5, -2) if first else (-3, 4), fontsize=st["font"] - 1, ha="left" if first else "right", va="top" if first else "bottom")
         if st["grid"]:
             a.grid(alpha=.3, lw=.5)
     return f
@@ -218,7 +237,7 @@ def draw_ts(fig, st, c):
     for i, q in enumerate(c["cycles"]):
         for n, (s, t) in enumerate(q["ts"]):
             a.plot(s, t, color=pal[i], ls=DASH[i], lw=1.4, label=q["name"] if n == 0 else None)
-    a.set(xlabel="entropy, kJ/(kg K)", ylabel="temperature, °C"); a.legend(fontsize=st["font"] - 1, frameon=False)
+    a.set(xlabel="entropy, kJ/(kg K)", ylabel="temperature, °C"); legend(a, st["font"] - 1)
     if st["grid"]:
         a.grid(alpha=.3, lw=.5)
 
@@ -292,7 +311,7 @@ def render_all(c, pics, st, fmt=None):
         w, h = _size(c, "", {**st, "width": 190 / cols if c["type"] != "sens" else 140}); f = Figure(figsize=(w * cols, h * rows), layout="constrained")
         sub = np.atleast_1d(f.subfigures(rows, cols)).ravel()
         for i, (s, p) in enumerate(zip(sub, pics)):
-            p[2](s, st, c); s.suptitle(f"({'abcdefgh'[i]})", x=.01, ha="left", weight="bold", fontsize=st["font"] + 1)
+            s.suptitle(f"({'abcdefgh'[i]})", x=.01, ha="left", weight="bold", fontsize=st["font"] + 1); p[2](s, st, c)
         b = io.BytesIO(); kw = {"pil_kwargs": {"compression": "tiff_lzw"}} if fmt == "TIFF" else {}
         f.savefig(b, format=FORMATS[fmt][0], dpi=st["dpi"], **kw)
     return b.getvalue()
