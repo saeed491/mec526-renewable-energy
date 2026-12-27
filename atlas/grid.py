@@ -50,9 +50,18 @@ def to_grid(src, grid, band=1, how="average"):
     for f in ([src] if isinstance(src, (str, Path)) else src):
         with rasterio.open(f) as s:
             tmp = np.full_like(out, np.nan)
-            reproject(rasterio.band(s, band), tmp, dst_transform=grid.transform, dst_crs=grid.crs,
-                      src_nodata=s.nodata, dst_nodata=np.nan, resampling=Resampling[how])
+            how_ = dict(dst_transform=grid.transform, dst_crs=grid.crs, src_nodata=s.nodata, dst_nodata=np.nan, resampling=Resampling[how])
+            if s.crs is None:        # some files (Weibull k of the Global Wind Atlas) forget their map system: it is longitude and latitude
+                b = s.bounds
+                if not (-180.1 <= b.left < b.right <= 180.1 and -90.1 <= b.bottom < b.top <= 90.1):
+                    raise ValueError(f"{Path(f).name} does not say its map system.")
+                reproject(s.read(band), tmp, src_transform=s.transform, src_crs="EPSG:4326", **how_)
+            else:
+                reproject(rasterio.band(s, band), tmp, **how_)
         out = np.where(np.isnan(out), tmp, out)
+    if np.isnan(out).all():
+        name = Path(src).name if isinstance(src, (str, Path)) else "The map"
+        raise ValueError(f"{name} is empty for this country. Delete the file in your data folder and load it again.")
     return out
 
 

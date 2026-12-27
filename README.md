@@ -21,10 +21,10 @@ Videos, slides, notes, questions and notebooks are on the **[course website](htt
 |---|---|---|---|
 | 1 | Introduction and solar energy | 161 | 00, 00b |
 | 2 | The solar plant and the solar map | 74 | 01 |
-| 3 | The solar tower: from the Sun to hot salt | 110 | 02 |
-| 4 | The supercritical CO₂ cycle | 86 | 03 |
+| 3 | The solar tower: from the Sun to hot salt | 119 | 02 |
+| 4 | The supercritical CO₂ cycle | 108 | 03 |
 | 5 | Wind energy: the wind and the turbine | 78 | none |
-| 6 | Wind energy: the data and the wind map, midterm | 60 | 04 |
+| 6 | Wind energy: the wind map and the right turbine, midterm | 85 | 04, 05 |
 
 The files have the same names on the website and in the course folder: `Session_01_Slides`, `Session_02_Slides` and so on.
 

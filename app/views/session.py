@@ -14,6 +14,8 @@ def show(n):
         st.warning("Lecturer view. Students do not see this session yet.")
     if n == 4:
         st.page_link("views/designer.py", label="Open the Plant designer: size, study and optimize your own plant", icon="🗼")
+    if n == 6:
+        st.page_link("views/turbine.py", label="Open the Wind turbine designer: which turbine fits the wind of your place?", icon="🌬️")
     kinds = [k for k in KINDS if items(n, k)]
     if not kinds:
         return st.info("The material of this session follows.")

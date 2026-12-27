@@ -198,21 +198,26 @@ QUERIES = {
 }
 
 
+_BEST = [0]                                              # the server that answered last is asked first
+
+
 def _overpass(query, note):
     """Ask the public map servers. They are often busy, so we try several times."""
     err = None
-    for i, u in enumerate(OVERPASS * 4):
+    for i in range(4 * len(OVERPASS)):
+        k = (_BEST[0] + i) % len(OVERPASS)
         try:
-            r = requests.post(u, data={"data": f"[out:json][timeout:170];{query}out geom;"}, headers=UA, timeout=200)
+            r = requests.post(OVERPASS[k], data={"data": f"[out:json][timeout:90];{query}out geom;"}, headers=UA, timeout=(15, 110))
             r.raise_for_status()
             js = r.json()
             if "remark" not in js:                       # a remark means that the answer is not complete
+                _BEST[0] = k
                 return js["elements"]
             err = js["remark"]
         except (requests.RequestException, ValueError) as x:
             err = str(x)
-        wait = min(5 * (i + 1), 30)
-        print(f"  {note}: map server busy, next try in {wait} s")
+        wait = min(4 * (i + 1), 30)
+        print(f"  {note}: map server busy, next try in {wait} s", flush=True)
         time.sleep(wait)
     raise RuntimeError(f"servers busy ({str(err)[:90]})")
 

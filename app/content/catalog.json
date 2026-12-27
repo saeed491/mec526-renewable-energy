@@ -261,17 +261,26 @@
   "kind": "notes",
   "title": "Wind energy (week 3, both sessions)",
   "text": "",
-  "n": 24,
+  "n": 29,
   "file": "Wind_Energy_Lecture_Notes.docx"
  },
  {
   "id": "s06_d1",
   "session": 6,
   "kind": "slides",
-  "title": "Wind energy: the data and the wind map",
+  "title": "Wind energy: the wind map and the right turbine",
   "text": "",
-  "n": 60,
+  "n": 85,
   "file": "Session_06_Slides.pdf"
+ },
+ {
+  "id": "s06_n1",
+  "session": 6,
+  "kind": "notes",
+  "title": "Example study: the UAE from the map to the design",
+  "text": "",
+  "n": 4,
+  "file": "UAE_Example_Study.docx"
  },
  {
   "id": "s06_b1",
@@ -280,5 +289,13 @@
   "title": "04 Wind map of your country",
   "text": "",
   "file": "04_wind_map.ipynb"
+ },
+ {
+  "id": "s06_b2",
+  "session": 6,
+  "kind": "notebooks",
+  "title": "05 The right wind turbine for your place",
+  "text": "",
+  "file": "05_wind_turbine.ipynb"
  }
 ]

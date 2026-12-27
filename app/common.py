@@ -19,7 +19,7 @@ SESSIONS = [
     (2, 3, "Solar tower: site, mirrors, receiver, storage", "Size the mirror field"),
     (2, 4, "Supercritical CO₂ cycle", "Parametric study of the cycle"),
     (3, 5, "Wind energy 1: the wind and the turbine", "Wind speed and power"),
-    (3, 6, "Wind energy 2: data and yield. Midterm", "Wind map"),
+    (3, 6, "Wind energy 2: wind map and the right turbine. Midterm", "Wind map, wind turbine"),
     (4, 7, "Hydropower 1: water, head and power", "Rivers and heads"),
     (4, 8, "Hydropower 2: pumped storage", "Hydropower map"),
     (5, 9, "Your own layer 1: geothermal, biomass, waste heat", "Choose and build your layer"),
