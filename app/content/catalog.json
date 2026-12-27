@@ -53,6 +53,15 @@
   "file": "Session_01_Slides.pdf"
  },
  {
+  "id": "s01_d2",
+  "session": 1,
+  "kind": "slides",
+  "title": "The language of energy (deeper: equations, uncertainty, cost)",
+  "text": "",
+  "n": 12,
+  "file": "Session_01b_Basic_Numbers_Slides.pdf"
+ },
+ {
   "id": "s01_n1",
   "session": 1,
   "kind": "notes",

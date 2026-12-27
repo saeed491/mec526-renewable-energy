@@ -30,7 +30,7 @@ elif s == S[3]:
     st.latex(rf"\Delta F = 5.35\,\ln({C:g}/{C0:g}) = 5.35\times{math.log(C/C0):.3f} = {forcing(C, C0):.2f}\ \text{{W/m}}^2")
     st.caption("Each doubling of CO₂ gives the same forcing, about 3.7 W/m².")
 elif s == S[4]:
-    c = st.columns(3); E = c[0].number_input("New electricity, GWh", 0.001, 1e6, 1.0); old = c[1].number_input("Replaced, g per kWh", 0.0, 1500.0, 486.0); new = c[2].number_input("New plant, g per kWh", 0.0, 1500.0, 50.0)
+    c = st.columns(3); E = c[0].number_input("New electricity, GWh", 0.001, 1e6, 1.0); old = c[1].number_input("Replaced, g per kWh", 0.0, 1500.0, 675.0); new = c[2].number_input("New plant, g per kWh", 0.0, 1500.0, 48.0)
     st.latex(rf"({old:g} - {new:g})\ \text{{g/kWh}}\times {E:g}\times10^6\ \text{{kWh}} = {(old-new)*E:,.1f}\ \text{{t CO}}_2\text{{e}}")
     if new > old: st.warning("The result is negative: the new plant causes more than it replaces.")
 else:

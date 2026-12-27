@@ -57,9 +57,9 @@ elif sec == S[4]:
     st.latex(r"\text{avoided} = E\,(e_\text{replaced} - e_\text{new})")
     e = st.slider("New solar electricity, GWh", 1, 1000, 1)
     c = st.columns(2)
-    c[0].metric("If it replaces the UAE average mix (467.5 g/kWh)", f"{e * 417.5:,.0f} t CO₂e"); c[1].metric("If it replaces gas (486 g/kWh)", f"{e * 436:,.0f} t CO₂e")
+    c[0].metric("If it replaces the UAE average mix (467.5 g/kWh)", f"{e * 419.5:,.0f} t CO₂e"); c[1].metric("If it replaces gas in the UAE (about 675 g/kWh)", f"{e * 627:,.0f} t CO₂e")
     st.markdown("At noon the operator reduces the gas plants, not the nuclear plant. So the second value is closer to reality. Always write what you assumed.")
-    st.caption("Mix: Our World in Data, 2024. Gas: NREL fact sheet FS-6A50-80580, 2021. Solar: about 50 g/kWh, rounded from the same sheet.")
+    st.caption("Mix and solar (48 g/kWh): Ember and Our World in Data, 2024. Gas: our estimate from this mix, which has 68 % gas.")
 else:
     st.markdown("Each property of the land becomes a **mark** between 0 and 1. You choose the value that earns 0 and the value that earns 1.")
     st.latex(r"u = \frac{x - x_\text{zero}}{x_\text{one} - x_\text{zero}}\qquad \text{score} = 100\sum w_i u_i\qquad \sum w_i = 1")
