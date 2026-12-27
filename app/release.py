@@ -49,9 +49,14 @@ def catalog(stamp):
     return json.loads((CONTENT / "catalog.json").read_text(encoding="utf-8"))
 
 
+def item_open(item):
+    """Some items of an open session wait for the lecturer's yes ("hold"). Secret open_items = ["id"] opens them."""
+    return is_teacher() or not item.get("hold") or item["id"] in (secret("open_items", []) or [])
+
+
 def items(session, kind=None):
     c = catalog((CONTENT / "catalog.json").stat().st_mtime)
-    return [i for i in c if i["session"] == session and kind in (None, i["kind"])]
+    return [i for i in c if i["session"] == session and kind in (None, i["kind"]) and item_open(i)]
 
 
 @st.cache_resource(max_entries=24, show_spinner="Opening the file ...")
@@ -65,7 +70,7 @@ def _bundle(name, stamp, key):
 
 def bundle(item):
     """Files of one item. Checks the switch again, so a locked item is never opened."""
-    if not is_open(item["session"]):
+    if not is_open(item["session"]) or not item_open(item):
         return None
     try:
         p = CONTENT / f"{item['id']}.bin"

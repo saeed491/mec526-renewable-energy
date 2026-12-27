@@ -27,6 +27,8 @@ st.markdown("""
 2. Change the line `open_sessions = [1]`, for example to `open_sessions = [1, 2]`. To close a session, take its number out.
 3. Click **Save**. The app changes after about one minute.
 
+Some slides of an open session wait for your yes. To show them to students, add a line such as `open_items = ["s01_d3", "s01_d4", "s01_d5"]` (Why is the Earth warm, How to find the best place, From the Sun to your panel).
+
 The line `no_download = ["slides", "videos"]` lists what students can only look at. You can use: `slides`, `videos`, `notes`, `questions`, `notebooks`.
 """)
 st.caption("View only means that there is no download button. Nobody can stop a student from taking a picture of the screen.")

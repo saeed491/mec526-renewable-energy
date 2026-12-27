@@ -62,6 +62,36 @@
   "file": "Session_01b_Basic_Numbers_Slides.pdf"
  },
  {
+  "id": "s01_d3",
+  "session": 1,
+  "kind": "slides",
+  "title": "Why is the Earth warm at all? (deeper: energy balance, forcing, sensitivity)",
+  "text": "",
+  "n": 12,
+  "file": "Session_01c_Why_The_Earth_Is_Warm_Slides.pdf",
+  "hold": true
+ },
+ {
+  "id": "s01_d4",
+  "session": 1,
+  "kind": "slides",
+  "title": "How to find the best place (deeper: scores, weights, tests)",
+  "text": "",
+  "n": 12,
+  "file": "Session_01d_How_To_Find_The_Best_Place_Slides.pdf",
+  "hold": true
+ },
+ {
+  "id": "s01_d5",
+  "session": 1,
+  "kind": "slides",
+  "title": "From the Sun to your panel (deeper: Sun position, dust, tilt, heat)",
+  "text": "",
+  "n": 12,
+  "file": "Session_01e_From_The_Sun_To_The_Panel_Slides.pdf",
+  "hold": true
+ },
+ {
   "id": "s01_n1",
   "session": 1,
   "kind": "notes",

@@ -36,6 +36,8 @@ def show(n):
         if f is None:
             return st.error("The file cannot be opened. Please tell your lecturer.")
         st.subheader(i["title"])
+        if i.get("hold") and is_teacher():
+            st.warning("Only you see this item. Students do not see it yet.")
         if i.get("text"):
             st.markdown(i["text"])
         if k == "videos":
