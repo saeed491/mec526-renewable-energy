@@ -5,7 +5,8 @@ import base64, hmac, io, json, pathlib, zipfile
 import streamlit as st
 
 CONTENT = pathlib.Path(__file__).resolve().parent / "content"
-KINDS = {"videos": "🎬 Videos", "slides": "🖥️ Slides", "notes": "📖 Notes", "notebooks": "💻 Notebooks", "questions": "✏️ Questions"}
+PLAYLIST = "https://www.youtube.com/playlist?list=PLXgAQTyJcA-4"
+KINDS = {"films": "🎓 Lecture films", "videos": "🎬 Short videos", "slides": "🖥️ Slides", "notes": "📖 Notes", "notebooks": "💻 Notebooks", "questions": "✏️ Questions"}
 
 
 def secret(name, default=None):

@@ -19,6 +19,17 @@ def show(n):
         return st.info("The material of this session follows.")
     k = st.segmented_control("Material", kinds, default=kinds[0], format_func=KINDS.get, label_visibility="collapsed", key=f"kind_{n}") or kinds[0]
     L = items(n, k)
+    if k == "films":
+        i = L[0] if len(L) == 1 else st.radio("Choose", L, format_func=lambda x: x["title"], horizontal=True, label_visibility="collapsed", key=f"it_{n}_{k}")
+        st.subheader(i["title"])
+        st.markdown(i.get("text", ""))
+        a, _ = st.columns([4, 1])
+        with a:
+            st.video(f"https://www.youtube.com/watch?v={i['yt']}")
+        a, b, _ = st.columns([1.3, 1.6, 2])
+        a.link_button("Watch on YouTube", f"https://youtu.be/{i['yt']}", icon="▶️", width="stretch")
+        b.link_button("All lecture films", PLAYLIST, icon="📺", width="stretch")
+        return
     if k in ("videos", "slides", "notes"):
         i = L[0] if len(L) == 1 else st.radio("Choose", L, format_func=lambda x: x["title"], horizontal=True, label_visibility="collapsed", key=f"it_{n}_{k}")
         f = bundle(i)

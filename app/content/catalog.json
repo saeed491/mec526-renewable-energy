@@ -1,5 +1,21 @@
 [
  {
+  "id": "s01_y1",
+  "session": 1,
+  "kind": "films",
+  "title": "Part 1 · Where does our energy come from?",
+  "text": "The big picture in 8 minutes: the numbers, the sources, and four reasons for the change. The sources are in the description on YouTube.",
+  "yt": "_H5o4VCbl4s"
+ },
+ {
+  "id": "s01_y2",
+  "session": 1,
+  "kind": "films",
+  "title": "Part 2 · The promise made in Paris",
+  "text": "Paris and what followed, the plans of the UAE, predictions that failed, and a two-minute check of big energy news (8 minutes).",
+  "yt": "WhvpDNsf9Fs"
+ },
+ {
   "id": "s01_v1",
   "session": 1,
   "kind": "videos",

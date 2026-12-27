@@ -1,6 +1,6 @@
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from common import *
-from release import is_open
+from release import is_open, PLAYLIST
 
 setup()
 st.title("MEC 526 Renewable Energy")
@@ -31,12 +31,13 @@ with b:
 |---|---|
 | **Start here** | First steps in Colab and GitHub |
 | **Schedule** | The 12 sessions and what is open |
-| **Sessions** | Videos, slides, notes, notebooks and questions |
+| **Sessions** | Lecture films, videos, slides, notes, notebooks and questions |
 | **Atlas map** | The maps that students have finished |
 | **Country data** | Electricity of your country since 2000 |
 | **Practice** | Learn, solve with your numbers, simulate, practice and quiz |
 """)
-x = st.columns(3)
+x = st.columns(4)
 x[0].page_link("views/start.py", label="New? Start here", icon="🚀")
 x[1].page_link("views/schedule.py", label="See the schedule", icon="📅")
 x[2].page_link("views/atlas.py", label="Open the atlas map", icon="🗺️")
+x[3].page_link(PLAYLIST, label="Lecture films on YouTube", icon="🎓")
