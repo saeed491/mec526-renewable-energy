@@ -1,6 +1,23 @@
 """MEC 526 course app. Dr. Muhammad Saeed, saeed.aarib@gmail.com
 Router: each page is one file in views/. Sessions show the material of app/content. The switches are in the Streamlit secrets, see release.py."""
+import importlib, os, sys
+
 import streamlit as st
+
+
+def fresh():
+    """After an update from GitHub the server can still hold old copies of our own files. Read them again when a file has changed."""
+    for name in ("common", "release", "studies", "views.session"):
+        m = sys.modules.get(name)
+        if m is None or not getattr(m, "__file__", None):
+            continue
+        t = os.path.getmtime(m.__file__)
+        if getattr(m, "_read_at", None) != t:
+            m = importlib.reload(m)
+            m._read_at = t
+
+
+fresh()
 from common import SESSIONS, sidebar
 from release import is_open
 from views.session import show
