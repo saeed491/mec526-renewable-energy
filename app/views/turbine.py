@@ -118,6 +118,15 @@ def png(draw, w=8, h=4.5):
 
 
 step = st.segmented_control("Step", STEPS, default=STEPS[0], key="wt_step", label_visibility="collapsed") or STEPS[0]
+GUIDE = {  # short version of Wind_Turbine_Designer_Tutorial.docx: what to do, what you must see (class example), a question
+    0: ("Choose the example “Al Sila area, UAE (class example)”. For your own country, upload `sites.geojson` from the folder `wind`.", "6.3 m/s, k 2.5, 1.15 kg/m³. Power in the wind 227 W/m², class III.", "Most hours are near 6 m/s, but most of the energy comes between 8 and 11 m/s. Why?"),
+    1: ("Keep “A wind farm for the grid”, homes at 1 500 m, no limit for the tip. Then try a village and one house, and read the reasons in the table.", "“Large rotor for low wind” is first with 69 USD/MWh. The medium turbine needs 72, the small rotor 84.", "The small rotor is the cheapest turbine to buy. Why is its electricity the most expensive here?"),
+    2: ("Start with 4 500 kW, 260 W/m², hub 110 m, tip speed 82 m/s. Open the four tabs one after the other.", "Rotor 148 m, 11 510 MWh a year, capacity factor 0.29, 72 USD/MWh, largest push 586 kN at 9.8 m/s.", "After 9.8 m/s the push falls although the wind gets stronger. What do the blades do?"),
+    3: ("Look at the map first, then click “Take the best design as my turbine” and go back to step 3.", "The star is at 180 W/m² and 120 m, 68.7 USD/MWh. Your first idea is 4.9 % more expensive. 31 of 155 designs are within 2 % of the best one.", "The valley is flat. Which second reason would you use to choose: transport, height, noise?"),
+    4: ("Write two sentences about your choice, tick the box and download. Open step 4 before, otherwise two sheets are missing.", "A ZIP file with an Excel table, two pictures, the design as JSON and the sources.", "Which value did you not check? Write it down now: it belongs into your article.")}
+if st.toggle("Show the tutorial", key="wt_guide", help="A short guide for each step, with the numbers of the class example. The full tutorial with pictures and three tasks is on the page of session 6."):
+    g_ = GUIDE[STEPS.index(step)]
+    st.info(f"**Do.** {g_[0]}\n\n**You must see** (class example). {g_[1]}\n\n**Think.** {g_[2]}")
 st.markdown("---")
 
 # ================================================================ step 1

@@ -283,6 +283,15 @@
   "file": "UAE_Example_Study.docx"
  },
  {
+  "id": "s06_n2",
+  "session": 6,
+  "kind": "notes",
+  "title": "Tutorial: design a wind turbine with the course app",
+  "text": "",
+  "n": 8,
+  "file": "Wind_Turbine_Designer_Tutorial.docx"
+ },
+ {
   "id": "s06_b1",
   "session": 6,
   "kind": "notebooks",
