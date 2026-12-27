@@ -1,0 +1,415 @@
+{
+"note": "Published data of the makers ANDRITZ and Voith, P: MW of one unit, H: m, D: runner diameter m, Q: m3/s if given. Read on 27 December 2026.",
+"turbines": [
+{
+"name": "Khobi II, Georgia",
+"kind": "pelton",
+"P": 24,
+"H": 251.6,
+"rpm": 375,
+"D": 1.69,
+"Q": null,
+"source": "https://andritz.com/hydro-en/about-andritz-hydro/locations/tbilisi-georgia/local-news-georgia"
+},
+{
+"name": "Les Encombres, France",
+"kind": "pelton",
+"P": 2.77,
+"H": 626,
+"rpm": 1500,
+"D": 0.66,
+"Q": null,
+"source": "https://www.andritz.com/hydro-en/hydronews/26/hy-26-26-mini-compact-hydro"
+},
+{
+"name": "Russein, Switzerland",
+"kind": "pelton",
+"P": 12.1,
+"H": 392,
+"rpm": 750,
+"D": 1.045,
+"Q": null,
+"source": "https://www.andritz.com/resource/blob/31218/1f1119803a9317d43e4e2172167100d1/hy-25-highlights-p29-data.pdf"
+},
+{
+"name": "12.4 MW, 456 m, Turkey",
+"kind": "pelton",
+"P": 12.44,
+"H": 456.33,
+"rpm": 750,
+"D": 1.15,
+"Q": null,
+"source": "https://www.andritz.com/resource/blob/31218/1f1119803a9317d43e4e2172167100d1/hy-25-highlights-p29-data.pdf"
+},
+{
+"name": "Boulder Creek, Canada",
+"kind": "pelton",
+"P": 14.3,
+"H": 294,
+"rpm": 514,
+"D": 1.32,
+"Q": null,
+"source": "https://andritz.com/hydro-en/hydronews/26/hy-news-26-03-compact-hydro-hydro"
+},
+{
+"name": "Ayvali, Turkey",
+"kind": "francis",
+"P": 65,
+"H": 190,
+"rpm": 375,
+"D": 1.95,
+"Q": null,
+"source": "https://www.andritz.com/resource/blob/31620/9276880c48baeceb7c2c96843ae2701d/hy-hn27-18-ayvali-data.pdf"
+},
+{
+"name": "Ayvali small unit, Turkey",
+"kind": "francis",
+"P": 2.6,
+"H": 115,
+"rpm": 1000,
+"D": 0.625,
+"Q": null,
+"source": "https://www.andritz.com/resource/blob/31620/9276880c48baeceb7c2c96843ae2701d/hy-hn27-18-ayvali-data.pdf"
+},
+{
+"name": "Lauca, Angola",
+"kind": "francis",
+"P": 338,
+"H": 200,
+"rpm": 200,
+"D": 4.79,
+"Q": null,
+"source": "https://andritz.com/hydro-en/about-andritz-hydro/locations/ravensburg-germany/short-news-ravensburg"
+},
+{
+"name": "Lauca small unit, Angola",
+"kind": "francis",
+"P": 42,
+"H": 118,
+"rpm": 233.77,
+"D": 3.22,
+"Q": null,
+"source": "https://andritz.com/hydro-en/about-andritz-hydro/locations/ravensburg-germany/short-news-ravensburg"
+},
+{
+"name": "4 x 90 MW, 120 m",
+"kind": "francis",
+"P": 90,
+"H": 120,
+"rpm": 214,
+"D": 3.15,
+"Q": null,
+"source": "https://andritz.com/hydro-en/about-andritz-hydro/locations/andritz-hydro-vienna/local-news-austria-archive"
+},
+{
+"name": "Akosombo, Ghana",
+"kind": "francis",
+"P": 173.1,
+"H": 65,
+"rpm": 115.4,
+"D": 5.65,
+"Q": null,
+"source": "https://www.slideshare.net/MarioAlbertoCarbajal/andritzhydro"
+},
+{
+"name": "Reckingen, Germany/Switzerland",
+"kind": "kaplan",
+"P": 22.05,
+"H": 9,
+"rpm": 75,
+"D": 6.45,
+"Q": 305.8,
+"source": "https://andritz.com/hydro-en/about-andritz-hydro/locations/switzerland/short-news-switzerland"
+},
+{
+"name": "Ryburg-Schwoerstadt",
+"kind": "kaplan",
+"P": 31,
+"H": 11,
+"rpm": 75,
+"D": 7.0,
+"Q": 365,
+"source": "https://andritz.com/hydro-en/about-andritz-hydro/locations/switzerland/short-news-switzerland"
+},
+{
+"name": "Brienne, France",
+"kind": "kaplan",
+"P": 0.144,
+"H": 3.4,
+"rpm": 274,
+"D": 1.2,
+"Q": null,
+"source": "https://www.andritz.com/hydro-en/hydronews/26/hy-26-26-mini-compact-hydro"
+},
+{
+"name": "Chaudiere, Canada (bulb)",
+"kind": "kaplan",
+"P": 8.05,
+"H": 11.27,
+"rpm": 163.6,
+"D": 3.35,
+"Q": null,
+"source": "https://andritz.com/hydro-en/hydronews/26/hy-news-26-03-compact-hydro-hydro"
+},
+{
+"name": "3 x 8.5 MW, 15 m",
+"kind": "kaplan",
+"P": 8.54,
+"H": 15,
+"rpm": 180,
+"D": 3.1,
+"Q": null,
+"source": "https://www.andritz.com/resource/blob/31218/1f1119803a9317d43e4e2172167100d1/hy-25-highlights-p29-data.pdf"
+},
+{
+"name": "Ybbs, Austria",
+"kind": "kaplan",
+"P": 35.4,
+"H": 10.6,
+"rpm": 68.2,
+"D": 7.4,
+"Q": null,
+"source": "https://www.scribd.com/doc/255429828/hn23-en"
+},
+{
+"name": "7.3 MW, 20 m",
+"kind": "kaplan",
+"P": 7.3,
+"H": 20.21,
+"rpm": 230.77,
+"D": 2.35,
+"Q": null,
+"source": "https://andritz.com/hydro-en/about-andritz-hydro/locations/ravensburg-germany/short-news-ravensburg"
+},
+{
+"name": "Kadievo, Bulgaria (bulb)",
+"kind": "kaplan",
+"P": 1.32,
+"H": 5.72,
+"rpm": 210,
+"D": 1.95,
+"Q": null,
+"source": "https://www.andritz.com/hydro-en/hydronews/hydro-news-24/29-highlight-kadievo"
+},
+{
+"name": "Osselle, France",
+"kind": "kaplan",
+"P": 0.1675,
+"H": 1.85,
+"rpm": 121,
+"D": 2.0,
+"Q": null,
+"source": "https://andritz.com/hydro-en/hydronews/hydro-news-24/26-highlight-osselle"
+},
+{
+"name": "Vitry, France",
+"kind": "kaplan",
+"P": 0.1304,
+"H": 2.6,
+"rpm": 205,
+"D": 1.4,
+"Q": null,
+"source": "https://andritz.com/hydro-en/hydronews/hydro-news-24/26-highlight-osselle"
+},
+{
+"name": "Grand Coulee III, USA",
+"kind": "francis",
+"P": 820,
+"H": 87,
+"rpm": null,
+"D": 9.7,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Xingo, Brazil",
+"kind": "francis",
+"P": 535,
+"H": 111.7,
+"rpm": null,
+"D": 7.2,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Ghazi Barotha, Pakistan",
+"kind": "francis",
+"P": 295,
+"H": 69,
+"rpm": null,
+"D": 6.4,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Longtan, China",
+"kind": "francis",
+"P": 790,
+"H": 140,
+"rpm": null,
+"D": 7.9,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Revelstoke, Canada",
+"kind": "francis",
+"P": 512,
+"H": 127.1,
+"rpm": null,
+"D": 7.1,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Nuo Zha Du, China",
+"kind": "francis",
+"P": 650,
+"H": 187,
+"rpm": null,
+"D": 7.3,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Xi Luo Du, China",
+"kind": "francis",
+"P": 784,
+"H": 197,
+"rpm": null,
+"D": 7.7,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "San Esteban II, Spain",
+"kind": "francis",
+"P": 177.3,
+"H": 95,
+"rpm": null,
+"D": 4.6,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Waneta, Canada",
+"kind": "francis",
+"P": 167,
+"H": 61,
+"rpm": null,
+"D": 5.5,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Belo Monte, Brazil",
+"kind": "francis",
+"P": 620,
+"H": 87,
+"rpm": null,
+"D": 8.4,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Tarbela 4, Pakistan",
+"kind": "francis",
+"P": 477,
+"H": 101,
+"rpm": null,
+"D": 7.9,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "GK Inn, Austria",
+"kind": "francis",
+"P": 51,
+"H": 132,
+"rpm": null,
+"D": 2.2,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Skjerka, Norway",
+"kind": "francis",
+"P": 103,
+"H": 360,
+"rpm": null,
+"D": 2.8,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Ffestiniog, Wales",
+"kind": "francis",
+"P": 92,
+"H": 279,
+"rpm": null,
+"D": 2.6,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Pakal Dul, India",
+"kind": "francis",
+"P": 279,
+"H": 397,
+"rpm": null,
+"D": 4.2,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Site C, Canada",
+"kind": "francis",
+"P": 208,
+"H": 50,
+"rpm": null,
+"D": 7.5,
+"Q": null,
+"source": "https://voith.com/corp-de/VH_Product-Brochure-Francis-Turbines_18_BDI_VH3369_en.pdf"
+},
+{
+"name": "Aimores, Brazil",
+"kind": "kaplan",
+"P": 112.3,
+"H": 25.8,
+"rpm": null,
+"D": 8.47,
+"Q": null,
+"source": "https://www.voith.com/corp-de/VH_KaplanTurbines_21_vvk_VH3370_en.pdf"
+},
+{
+"name": "Peixe Angical, Brazil",
+"kind": "kaplan",
+"P": 168.8,
+"H": 24.3,
+"rpm": null,
+"D": 8.6,
+"Q": null,
+"source": "https://www.voith.com/corp-de/VH_KaplanTurbines_21_vvk_VH3370_en.pdf"
+},
+{
+"name": "Cao Jie, China",
+"kind": "kaplan",
+"P": 128,
+"H": 20,
+"rpm": null,
+"D": 9.5,
+"Q": null,
+"source": "https://www.voith.com/corp-de/VH_KaplanTurbines_21_vvk_VH3370_en.pdf"
+},
+{
+"name": "Estreito, Brazil",
+"kind": "kaplan",
+"P": 138.7,
+"H": 18.94,
+"rpm": null,
+"D": 9.5,
+"Q": null,
+"source": "https://www.voith.com/corp-de/VH_KaplanTurbines_21_vvk_VH3370_en.pdf"
+}
+]
+}

@@ -22,6 +22,8 @@ SOURCES = {
     "elevation": ("Copernicus DEM GLO-90", "https://registry.opendata.aws/copernicus-dem/", "free, credit required"),
     "landcover": ("ESA WorldCover 2021 v200", "https://esa-worldcover.org", "CC BY 4.0"),
     "nasa_power": ("NASA POWER, hourly DNI and air temperature", "https://power.larc.nasa.gov", "free, credit required"),
+    "rivers": ("HydroRIVERS 1.0, HydroSHEDS, Lehner and Grill (2013)", "https://www.hydrosheds.org/products/hydrorivers", "HydroSHEDS licence, free, credit required"),
+    "river_flow": ("GloFAS v4 (Copernicus) through Open-Meteo, daily river flow", "https://open-meteo.com/en/docs/flood-api", "CC BY 4.0, free for study"),
     "osm": ("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"),
 }
 
@@ -297,3 +299,66 @@ def osm(kind, bbox, data, results, step=2.0, course_copy=True):
         gpd.GeoDataFrame(extra, geometry=geo, crs="EPSG:4326").to_file(p, driver="GeoJSON")
     log_source(results, "osm", p.name, day)
     return gpd.read_file(p)
+
+
+def rivers(iso3, border, data, results):
+    """HydroRIVERS lines inside the country. DIS_AV_CMS is the mean flow in m3/s (model, 1971 to 2000), LENGTH_KM the length."""
+    import tempfile
+    p = Path(data) / "rivers.gpkg"
+    if not p.exists():
+        part = "af" if iso3 in ("TUN", "MAR", "EGY", "LBY", "DZA") else "eu"                   # regions of HydroRIVERS: Africa, Europe and Middle East
+        z = Path(tempfile.gettempdir()) / f"HydroRIVERS_{part}.zip"
+        fetch(f"https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_{part}_shp.zip", z)
+        g = gpd.read_file(f"zip://{z}!HydroRIVERS_v10_{part}_shp/HydroRIVERS_v10_{part}.shp", bbox=tuple(border.total_bounds))
+        g = g[g.intersects(border.union_all())]
+        g[["HYRIV_ID", "NEXT_DOWN", "LENGTH_KM", "UPLAND_SKM", "DIS_AV_CMS", "geometry"]].to_file(p, driver="GPKG")
+    log_source(results, "rivers", p.name)
+    return gpd.read_file(p)
+
+
+def river_flow(lat, lon, mean=None, start="2008-01-01", end="2022-07-31", results=None, data=None):
+    """Daily flow (m3/s) of the GloFAS model near a point. Returns (Series, lat, lon of the model cell).
+
+    The cells are 5 km wide and can miss the river. With mean (the flow of HydroRIVERS) we look at the 9 cells
+    around the point for one year, and take the one with the nearest mean flow. The free service allows about
+    600 small questions a minute, so we ask only what we need and keep the answer (data: your data folder).
+    """
+    import numpy as np
+    import pandas as pd
+    keep = Path(data) / f"flow_{lat:.3f}_{lon:.3f}.csv" if data else None
+    if keep and keep.exists():
+        t = pd.read_csv(keep, index_col=0, parse_dates=True)
+        la, lo = (float(x) for x in t.columns[0].split("_"))
+        return t.iloc[:, 0], la, lo
+
+    def ask(pts, a, b):
+        par = dict(latitude=",".join(f"{x:.4f}" for x, _ in pts), longitude=",".join(f"{y:.4f}" for _, y in pts), daily="river_discharge", start_date=a, end_date=b, cell_selection="nearest")
+        err = None
+        for i in range(4):
+            try:
+                r = requests.get("https://flood-api.open-meteo.com/v1/flood", params=par, headers=UA, timeout=120)
+                if r.status_code == 429:
+                    print("  river flow: the free service asks us to wait one minute", flush=True); time.sleep(61); err = "limit of the free service"
+                    continue
+                r.raise_for_status()
+                js = r.json()
+                return js if isinstance(js, list) else [js]
+            except (requests.RequestException, ValueError) as x:
+                err = x; time.sleep(3 * (i + 1))
+        raise RuntimeError(f"The river flow service did not answer ({str(err)[:90]}). Run this cell again later.")
+
+    series = lambda q: pd.Series(q["daily"]["river_discharge"], index=pd.to_datetime(q["daily"]["time"]), dtype=float).dropna()
+    if mean:
+        near = [(abs(np.log(series(q).mean() / mean)), q["latitude"], q["longitude"]) for q in ask([(lat + i * .05, lon + j * .05) for i in (0, -1, 1) for j in (0, -1, 1)], "2015-01-01", "2015-12-31") if series(q).mean() > 0]
+        if not near:
+            raise RuntimeError("The model has no river here. Take a point on a larger river.")
+        _, lat, lon = min(near)
+    q = ask([(lat, lon)], start, end)[0]
+    s = series(q)
+    if len(s) < 700 or s.mean() <= 0:
+        raise RuntimeError("The model has no river here. Take a point on a larger river.")
+    if keep:
+        s.to_frame(f"{q['latitude']}_{q['longitude']}").to_csv(keep)
+    if results:
+        log_source(results, "river_flow", f"{q['latitude']:.3f}, {q['longitude']:.3f}")
+    return s, q["latitude"], q["longitude"]

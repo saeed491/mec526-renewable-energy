@@ -306,5 +306,21 @@
   "title": "05 The right wind turbine for your place",
   "text": "",
   "file": "05_wind_turbine.ipynb"
+ },
+ {
+  "id": "s07_b1",
+  "session": 7,
+  "kind": "notebooks",
+  "title": "06 Water map of your country: rivers and pumped storage",
+  "text": "",
+  "file": "06_water_map.ipynb"
+ },
+ {
+  "id": "s08_b1",
+  "session": 8,
+  "kind": "notebooks",
+  "title": "07 The right water turbine for your place",
+  "text": "",
+  "file": "07_water_turbine.ipynb"
  }
 ]
