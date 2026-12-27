@@ -4,7 +4,9 @@ If a download fails, the message says which file to fetch by hand and where to p
 """
 import csv
 import datetime as dt
+import gzip
 import math
+import os
 import time
 import zipfile
 from pathlib import Path
@@ -24,7 +26,7 @@ SOURCES = {
 }
 
 
-def log_source(folder, key, files):
+def log_source(folder, key, files, date=None):
     """Add one line to sources.csv (what, where from, when, licence)."""
     p = Path(folder) / "sources.csv"
     new = not p.exists()
@@ -36,7 +38,7 @@ def log_source(folder, key, files):
         w = csv.writer(f)
         if new:
             w.writerow(["key", "source", "link", "licence", "file", "date"])
-        w.writerow([key, name, url, lic, files, dt.date.today().isoformat()])
+        w.writerow([key, name, url, lic, files, date or dt.date.today().isoformat()])
 
 
 def fetch(url, out, tries=3, timeout=300):
@@ -198,6 +200,30 @@ QUERIES = {
 }
 
 
+# The course keeps a copy of the OpenStreetMap lines of every class country. It loads in seconds, the public servers need minutes.
+COURSE_MAPS = os.environ.get("ATLAS_COURSE_MAPS", "https://raw.githubusercontent.com/saeed491/mec526-renewable-energy/main/course_maps")
+
+
+def _course_copy(iso, name, out):
+    """Load the course copy of one map file. Returns its date, or None if there is no copy for this country."""
+    try:
+        if COURSE_MAPS.startswith("http"):
+            day, body = (requests.get(f"{COURSE_MAPS}/{iso}/{f}", headers=UA, timeout=60) for f in ("date.txt", name + ".gz"))
+            if day.status_code != 200 or body.status_code != 200:
+                return None
+            day, body = day.text, body.content
+        else:
+            folder = Path(COURSE_MAPS) / iso
+            day, body = (folder / "date.txt").read_text(), (folder / (name + ".gz")).read_bytes()
+        text = gzip.decompress(body)
+    except (requests.RequestException, OSError, EOFError):
+        return None
+    tmp = Path(str(out) + ".part")
+    tmp.write_bytes(text)
+    tmp.replace(out)
+    return day.strip()
+
+
 _BEST = [0]                                              # the server that answered last is asked first
 
 
@@ -222,12 +248,20 @@ def _overpass(query, note):
     raise RuntimeError(f"servers busy ({str(err)[:90]})")
 
 
-def osm(kind, bbox, data, results, step=2.0):
-    """Power lines, main roads, pipelines or protected areas from OpenStreetMap, in squares of step x step degrees."""
+def osm(kind, bbox, data, results, step=2.0, course_copy=True):
+    """Power lines, main roads, pipelines or protected areas from OpenStreetMap.
+
+    First the course copy of the country. If there is none, or with course_copy=False, the public servers,
+    in squares of step x step degrees.
+    """
     import json
     from shapely.geometry import LineString
     from shapely.ops import linemerge, polygonize, unary_union
-    p = Path(data) / f"osm_{kind}.geojson"
+    p, day = Path(data) / f"osm_{kind}.geojson", None
+    if not p.exists() and course_copy:
+        day = _course_copy(Path(data).name, p.name, p)
+        if day:
+            print(f"  {kind}: course copy of OpenStreetMap, {day}", flush=True)
     if not p.exists():
         w, s, e, n = bbox
         parts = Path(data) / "osm_parts"
@@ -261,5 +295,5 @@ def osm(kind, bbox, data, results, step=2.0):
                 geo += list(polygonize(linemerge(m) if m.geom_type == "MultiLineString" else m))
         extra = {"substance": carries} if kind == "pipelines" else {}
         gpd.GeoDataFrame(extra, geometry=geo, crs="EPSG:4326").to_file(p, driver="GeoJSON")
-    log_source(results, "osm", p.name)
+    log_source(results, "osm", p.name, day)
     return gpd.read_file(p)

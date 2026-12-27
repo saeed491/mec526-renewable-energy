@@ -32,5 +32,6 @@ Upload again after each new layer. New files replace the old ones.
 
 ## If a download does not work
 
-- Run the cell again. It continues where it stopped. The public map servers are often busy.
+- Power lines, roads, pipelines and protected areas come from the course copy in `course_maps`. They load in seconds.
+- Another download stops? Run the cell again. It continues where it stopped.
 - Still no success? Ask for the data pack of your country, for example `data_LBN.zip`. Unzip it into `MyDrive/MEC526/my_atlas/data`, so that the files are in `data/LBN`.
