@@ -24,6 +24,10 @@ SOURCES = {
     "nasa_power": ("NASA POWER, hourly DNI and air temperature", "https://power.larc.nasa.gov", "free, credit required"),
     "rivers": ("HydroRIVERS 1.0, HydroSHEDS, Lehner and Grill (2013)", "https://www.hydrosheds.org/products/hydrorivers", "HydroSHEDS licence, free, credit required"),
     "river_flow": ("GloFAS v4 (Copernicus) through Open-Meteo, daily river flow", "https://open-meteo.com/en/docs/flood-api", "CC BY 4.0, free for study"),
+    "heatflow": ("Global Heat Flow Database 2024, version 2026.03, International Heat Flow Commission", "https://doi.org/10.5880/fidgeo.2024.014", "CC BY 4.0"),
+    "hot_springs": ("OpenStreetMap contributors, natural=hot_spring", "https://www.openstreetmap.org/copyright", "ODbL"),
+    "crops": ("FAO, crop production, processed by Our World in Data", "https://ourworldindata.org/grapher/wheat-production", "CC BY 4.0"),
+    "coast": ("Natural Earth 1:10m coastline", "https://www.naturalearthdata.com", "public domain"),
     "osm": ("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "ODbL"),
 }
 
@@ -206,20 +210,28 @@ QUERIES = {
 COURSE_MAPS = os.environ.get("ATLAS_COURSE_MAPS", "https://raw.githubusercontent.com/saeed491/mec526-renewable-energy/main/course_maps")
 
 
-def _course_copy(iso, name, out):
+def _course_copy(iso, name, out, tries=4):
     """Load the course copy of one map file. Returns its date, or None if there is no copy for this country."""
-    try:
-        if COURSE_MAPS.startswith("http"):
-            day, body = (requests.get(f"{COURSE_MAPS}/{iso}/{f}", headers=UA, timeout=60) for f in ("date.txt", name + ".gz"))
-            if day.status_code != 200 or body.status_code != 200:
+    for i in range(tries):
+        try:
+            if COURSE_MAPS.startswith("http"):
+                base = COURSE_MAPS if i % 2 == 0 else COURSE_MAPS.replace("raw.githubusercontent.com/saeed491/mec526-renewable-energy/main", "cdn.jsdelivr.net/gh/saeed491/mec526-renewable-energy@main")
+                day, body = (requests.get(f"{base}/{iso}/{f}", headers=UA, timeout=60) for f in ("date.txt", name + ".gz"))
+                if 404 in (day.status_code, body.status_code):
+                    return None                          # no copy for this country
+                day.raise_for_status(); body.raise_for_status()
+                day, body = day.text, body.content
+            else:
+                folder = Path(COURSE_MAPS) / iso
+                if not (folder / "date.txt").exists():
+                    return None
+                day, body = (folder / "date.txt").read_text(), (folder / (name + ".gz")).read_bytes()
+            text = gzip.decompress(body)
+            break
+        except (requests.RequestException, OSError, EOFError):
+            if i == tries - 1:
                 return None
-            day, body = day.text, body.content
-        else:
-            folder = Path(COURSE_MAPS) / iso
-            day, body = (folder / "date.txt").read_text(), (folder / (name + ".gz")).read_bytes()
-        text = gzip.decompress(body)
-    except (requests.RequestException, OSError, EOFError):
-        return None
+            time.sleep(3 * (i + 1))                      # a short network problem: try again before we ask the slow public servers
     tmp = Path(str(out) + ".part")
     tmp.write_bytes(text)
     tmp.replace(out)

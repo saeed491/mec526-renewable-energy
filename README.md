@@ -25,6 +25,12 @@ Videos, slides, notes, questions and notebooks are on the **[course website](htt
 | 4 | The supercritical CO₂ cycle | 108 | 03 |
 | 5 | Wind energy: the wind and the turbine | 78 | none |
 | 6 | Wind energy: the wind map and the right turbine, midterm | 85 | 04, 05 |
+| 7 | Hydropower: rivers, head and the water map | 85 | 06 |
+| 8 | The right water turbine and pumped storage | 71 | 07 |
+| 9 | Heat from the Earth, energy from the fields | 69 | 08 |
+| 10 | Batteries and hydrogen, your own layer | 57 | 09 |
+| 11 | Fuel cells, waves, nuclear energy; one atlas, one article | 58 | 10 |
+| 12 | Presentations and the atlas of the class | 22 | none |
 
 The files have the same names on the website and in the course folder: `Session_01_Slides`, `Session_02_Slides` and so on.
 

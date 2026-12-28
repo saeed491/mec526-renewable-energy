@@ -12,7 +12,10 @@ FILES = ["score.tif", "map.png", "map.json", "summary.json", "sites.geojson"]
 NEED = {"solar": {"boundary", "solar", "elevation", "landcover", "osm"},
         "wind": {"boundary", "wind", "elevation", "landcover", "osm"},
         "hydro": {"boundary", "rivers", "elevation", "osm"},
-        "storage": {"boundary", "elevation", "landcover", "osm"}}
+        "storage": {"boundary", "elevation", "landcover", "osm"},
+        "geothermal": {"boundary", "heatflow", "hot_springs", "solar", "landcover", "osm"},
+        "biomass": {"boundary", "crops", "landcover", "osm"},
+        "hydrogen": {"boundary", "solar", "wind", "nasa_power", "coast", "osm"}}
 MAX_MB = 20
 
 
@@ -26,7 +29,7 @@ def check(iso3):
     have = set()
     if (d / "sources.csv").exists():
         have = {r["key"] for r in csv.DictReader(open(d / "sources.csv", encoding="utf-8"))}
-    for t in [x for x in d.iterdir() if x.is_dir()]:
+    for t in [x for x in d.iterdir() if x.is_dir() and x.name != "article"]:
         miss = [f for f in FILES if not (t / f).exists()]
         if miss:
             bad.append(f"{iso3}/{t.name}: missing {', '.join(miss)}")

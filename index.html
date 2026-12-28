@@ -19,7 +19,7 @@ button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 <div id="map"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const TECH=[["solar","Solar PV"],["csp","Solar tower"],["wind","Wind"],["hydro","Hydropower"],["storage","Pumped storage"],["choice","Own choice"]];
+const TECH=[["solar","Solar PV"],["wind","Wind"],["hydro","Hydropower"],["storage","Pumped storage"],["geothermal","Geothermal"],["biomass","Biomass"],["hydrogen","Hydrogen"]];
 const map=L.map('map').setView([33,38],4);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
 let layers=L.layerGroup().addTo(map),run=0;

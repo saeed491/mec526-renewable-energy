@@ -265,6 +265,27 @@
   "file": "Wind_Energy_Lecture_Notes.docx"
  },
  {
+  "id": "s06_v1",
+  "session": 6,
+  "kind": "videos",
+  "title": "8a Design a wind turbine: from your place to the type",
+  "text": "Bring the best site of your map, look at its wind, and find the type of turbine that fits."
+ },
+ {
+  "id": "s06_v2",
+  "session": 6,
+  "kind": "videos",
+  "title": "8b Your turbine and the best size",
+  "text": "Rotor, blade, loads, money, and why a good range is better than one best number."
+ },
+ {
+  "id": "s06_v3",
+  "session": 6,
+  "kind": "videos",
+  "title": "8c Studies for your article",
+  "text": "Which type for which wind, what matters most, how sure it is, and how to write about it."
+ },
+ {
   "id": "s06_d1",
   "session": 6,
   "kind": "slides",
@@ -292,6 +313,15 @@
   "file": "Wind_Turbine_Designer_Tutorial.docx"
  },
  {
+  "id": "s06_n3",
+  "session": 6,
+  "kind": "notes",
+  "title": "Tutorial 2: from your wind turbine to the article (studies)",
+  "text": "",
+  "n": 5,
+  "file": "Wind_Turbine_Tutorial_2_Studies_for_the_Article.docx"
+ },
+ {
   "id": "s06_b1",
   "session": 6,
   "kind": "notebooks",
@@ -308,6 +338,24 @@
   "file": "05_wind_turbine.ipynb"
  },
  {
+  "id": "s07_d1",
+  "session": 7,
+  "kind": "slides",
+  "title": "Hydropower: rivers, falling water and the water map",
+  "text": "",
+  "n": 85,
+  "file": "Session_07_Slides.pdf"
+ },
+ {
+  "id": "s07_n1",
+  "session": 7,
+  "kind": "notes",
+  "title": "Hydropower and pumped storage (week 4, both sessions)",
+  "text": "",
+  "n": 20,
+  "file": "Hydropower_Lecture_Notes.docx"
+ },
+ {
   "id": "s07_b1",
   "session": 7,
   "kind": "notebooks",
@@ -316,11 +364,138 @@
   "file": "06_water_map.ipynb"
  },
  {
+  "id": "s08_d1",
+  "session": 8,
+  "kind": "slides",
+  "title": "The right water turbine, its size, and pumped storage",
+  "text": "",
+  "n": 71,
+  "file": "Session_08_Slides.pdf"
+ },
+ {
+  "id": "s08_n1",
+  "session": 8,
+  "kind": "notes",
+  "title": "Tutorial: design a water turbine with the course app",
+  "text": "",
+  "n": 8,
+  "file": "Water_Turbine_Designer_Tutorial.docx"
+ },
+ {
+  "id": "s08_q1",
+  "session": 8,
+  "kind": "questions",
+  "title": "Practice questions, week 4 (sessions 7 and 8)",
+  "text": "",
+  "file": "Week_4_Practice_Questions.docx"
+ },
+ {
   "id": "s08_b1",
   "session": 8,
   "kind": "notebooks",
   "title": "07 The right water turbine for your place",
   "text": "",
   "file": "07_water_turbine.ipynb"
+ },
+ {
+  "id": "s09_d1",
+  "session": 9,
+  "kind": "slides",
+  "title": "Heat from the Earth, energy from the fields",
+  "text": "",
+  "n": 69,
+  "file": "Session_09_Slides.pdf"
+ },
+ {
+  "id": "s09_n1",
+  "session": 9,
+  "kind": "notes",
+  "title": "Geothermal energy, biomass, batteries and hydrogen (week 5, both sessions)",
+  "text": "",
+  "n": 19,
+  "file": "Own_Layer_Lecture_Notes.docx"
+ },
+ {
+  "id": "s09_b1",
+  "session": 9,
+  "kind": "notebooks",
+  "title": "08 Your own layer: geothermal and biomass maps",
+  "text": "",
+  "file": "08_geothermal_biomass.ipynb"
+ },
+ {
+  "id": "s10_d1",
+  "session": 10,
+  "kind": "slides",
+  "title": "Power for every hour: batteries and hydrogen",
+  "text": "",
+  "n": 57,
+  "file": "Session_10_Slides.pdf"
+ },
+ {
+  "id": "s10_q1",
+  "session": 10,
+  "kind": "questions",
+  "title": "Practice questions, week 5 (sessions 9 and 10)",
+  "text": "",
+  "file": "Week_5_Practice_Questions.docx"
+ },
+ {
+  "id": "s10_b1",
+  "session": 10,
+  "kind": "notebooks",
+  "title": "09 Batteries, hydrogen and the hydrogen map",
+  "text": "",
+  "file": "09_battery_hydrogen.ipynb"
+ },
+ {
+  "id": "s02_q1",
+  "session": 2,
+  "kind": "questions",
+  "title": "Practice questions, session 2",
+  "text": "",
+  "file": "Session_02_Practice_Questions.docx"
+ },
+ {
+  "id": "s04_q1",
+  "session": 4,
+  "kind": "questions",
+  "title": "Practice questions, week 2 (sessions 3 and 4)",
+  "text": "",
+  "file": "Week_2_Practice_Questions.docx"
+ },
+ {
+  "id": "s06_q1",
+  "session": 6,
+  "kind": "questions",
+  "title": "Practice questions, week 3 (sessions 5 and 6)",
+  "text": "",
+  "file": "Week_3_Practice_Questions.docx"
+ },
+ {
+  "id": "s11_d1",
+  "session": 11,
+  "kind": "slides",
+  "title": "The last sources, one atlas, one article",
+  "text": "",
+  "n": 58,
+  "file": "Session_11_Slides.pdf"
+ },
+ {
+  "id": "s11_b1",
+  "session": 11,
+  "kind": "notebooks",
+  "title": "10 Your country atlas and your article",
+  "text": "",
+  "file": "10_country_atlas_article.ipynb"
+ },
+ {
+  "id": "s12_d1",
+  "session": 12,
+  "kind": "slides",
+  "title": "Presentations and the atlas of the class",
+  "text": "",
+  "n": 22,
+  "file": "Session_12_Slides.pdf"
  }
 ]

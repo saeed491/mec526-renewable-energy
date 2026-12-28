@@ -22,10 +22,10 @@ SESSIONS = [
     (3, 6, "Wind energy 2: wind map and the right turbine. Midterm", "Wind map, wind turbine"),
     (4, 7, "Hydropower 1: rivers, head and power", "Water map"),
     (4, 8, "Hydropower 2: the right water turbine and pumped storage", "Water turbine, pumped storage"),
-    (5, 9, "Your own layer 1: geothermal, biomass, waste heat", "Choose and build your layer"),
-    (5, 10, "Your own layer 2: hydrogen, storage and the grid", "Storage for your country"),
-    (6, 11, "One atlas, one article", "Combine the atlas, article clinic"),
-    (6, 12, "Student presentations", ""),
+    (5, 9, "Your own layer 1: geothermal energy and biomass", "Notebook 08: heat and straw maps"),
+    (5, 10, "Your own layer 2: batteries and hydrogen", "Notebook 09: steady power, hydrogen map, choose your layer"),
+    (6, 11, "Fuel cells, waves, nuclear energy; one atlas, one article", "Notebook 10: test your maps, article"),
+    (6, 12, "Student presentations, the atlas of the class", ""),
 ]
 
 CSS = """<style>

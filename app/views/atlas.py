@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 setup()
 st.title("Energy atlas")
 st.markdown("Every colour is the work of a student. Yellow land has a high score, dark blue land a low one, grey land is excluded.")
-TECH = {"Solar PV": "solar", "Solar tower": "csp", "Wind": "wind", "Hydropower": "hydro", "Pumped storage": "storage", "Own choice": "choice"}
+TECH = {"Solar PV": "solar", "Wind": "wind", "Hydropower": "hydro", "Pumped storage": "storage", "Geothermal": "geothermal", "Biomass": "biomass", "Hydrogen": "hydrogen"}
 tech = st.radio("Layer", list(TECH), horizontal=True)
 rows, layers, pts = [], [], []
 names = {c["iso3"]: c["name"] for c in json.load(open(ROOT / "countries" / "index.json"))}
