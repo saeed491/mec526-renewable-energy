@@ -50,6 +50,10 @@ DEFAULT = dict(lat=23.57, lon=53.71, source="Class example (near the Shams 1 pla
 DEFAULT.update({"pr_" + k: float(v) for k, v in E.PRICES.items()})
 S = st.session_state
 keep = S.setdefault("pd_keep", {})
+new_ = S.pop("ue_to_pd", None)      # a place from the page "UAE energy sites"
+if new_:
+    keep.update(lat=float(new_["lat"]), lon=float(new_["lon"]), why=new_["why"], source="NASA POWER for my place", dni_map=0)
+    S.update(pd_lat=keep["lat"], pd_lon=keep["lon"], pd_why=keep["why"], pd_source=keep["source"], pd_dni_map=0)
 for k, v in DEFAULT.items():
     S["pd_" + k] = S.get("pd_" + k, keep.get(k, v))
     keep[k] = S["pd_" + k]

@@ -184,7 +184,7 @@ def case_files(js):
 
 step = st.segmented_control("Step", STEPS, default=STEPS[0], key="wt_step", label_visibility="collapsed") or STEPS[0]
 GUIDE = {  # short version of Wind_Turbine_Designer_Tutorial.docx: what to do, what you must see (best site of the UAE map), a question
-    0: ("Take the first example of the list, “Best site of the UAE map (tutorial)”. It is the best site of notebook 04 for the UAE. For your own country, upload `sites.geojson` from the folder `wind`.", "6.5 m/s, k 2.57, 1.15 kg/m³. Power in the wind 244 W/m², class III.", "Most hours are near 6 m/s, but most of the energy comes between 7 and 12 m/s. Why?"),
+    0: ("Open the page “UAE energy sites”, choose Wind and the “Best site of notebook 04”, and click “Design a wind turbine here”. Or take the first example of the list. For your own country, upload `sites.geojson` from the folder `wind`.", "6.5 m/s, k 2.57, 1.15 kg/m³. Power in the wind 244 W/m², class III.", "Most hours are near 6 m/s, but most of the energy comes between 7 and 12 m/s. Why?"),
     1: ("Keep “A wind farm for the grid”, homes at 1 500 m, no limit for the tip. Then try a village and one house, and read the reasons in the table.", "“Large rotor for low wind” is first with 65 USD/MWh. The medium turbine needs 68, the small rotor 78.", "The small rotor is the cheapest turbine to buy. Why is its electricity the most expensive here?"),
     2: ("Start with 4 500 kW, 260 W/m², hub 110 m, tip speed 82 m/s. Open the four tabs one after the other.", "Rotor 148 m, 12 229 MWh a year, capacity factor 0.31, 68 USD/MWh, largest push 586 kN at 9.8 m/s.", "After 9.8 m/s the push falls although the wind gets stronger. What do the blades do?"),
     3: ("Look at the map first, then click “Take the best design as my turbine” and go back to step 3.", "The star is at 180 W/m² and 120 m, 65.1 USD/MWh. Your first idea is 4.2 % more expensive. 32 of 155 designs are within 2 % of the best one.", "The valley is flat. Which second reason would you use to choose: transport, height, noise?"),
@@ -200,6 +200,8 @@ if step == STEPS[0]:
     a, b = st.columns([1.1, 1.3], gap="large")
     with a:
         st.subheader("Your place")
+        if str(V["why"]).startswith("Chosen on the page UAE energy sites"):
+            st.success(f"📍 Place from the UAE map: {V['lat']:.3f} N, {V['lon']:.3f} E")
 
         def example():
             if not S["wt_example"]: return
