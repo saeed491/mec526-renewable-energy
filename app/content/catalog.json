@@ -338,6 +338,13 @@
   "file": "05_wind_turbine.ipynb"
  },
  {
+  "id": "s07_v1",
+  "session": 7,
+  "kind": "videos",
+  "title": "9 How water power works",
+  "text": "Height and water, the seasons of a river, three machines, and a battery made of two lakes."
+ },
+ {
   "id": "s07_d1",
   "session": 7,
   "kind": "slides",
@@ -396,6 +403,13 @@
   "title": "07 The right water turbine for your place",
   "text": "",
   "file": "07_water_turbine.ipynb"
+ },
+ {
+  "id": "s09_v1",
+  "session": 9,
+  "kind": "videos",
+  "title": "10 Power for the night and the winter",
+  "text": "Batteries, hydrogen, their losses, and your own layer."
  },
  {
   "id": "s09_d1",
@@ -471,6 +485,13 @@
   "title": "Practice questions, week 3 (sessions 5 and 6)",
   "text": "",
   "file": "Week_3_Practice_Questions.docx"
+ },
+ {
+  "id": "s11_v1",
+  "session": 11,
+  "kind": "videos",
+  "title": "11 From your maps to one article",
+  "text": "Test your maps, compare the cost, and find one question for your article."
  },
  {
   "id": "s11_d1",

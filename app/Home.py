@@ -39,7 +39,7 @@ nav = {
     "Course": [P("home", "Home", "🏠", default=True), P("start", "Start here: Colab and GitHub", "🚀"), P("schedule", "Schedule", "📅")],
     "Sessions": [session_page(s[1]) for s in SESSIONS],
     "Design tools": [P("designer", "Plant designer", "🗼"), P("turbine", "Wind turbine designer", "🌬️"), P("hydro", "Water turbine designer", "💧")],
-    "Energy atlas": [P("uae", "UAE energy sites", "📍"), P("atlas", "Atlas map", "🗺️"), P("countries", "Country data", "🌍")],
+    "Energy atlas": [P("process", "UAE: the whole process", "🧭"), P("uae", "UAE energy sites", "📍"), P("atlas", "Atlas map", "🗺️"), P("countries", "Country data", "🌍")],
 }
 if is_open(1):
     nav["Practice for session 1"] = [P("s01_learn", "Learn", "📘"), P("s01_solve", "Solve", "🧮"), P("s01_simulate", "Simulate", "🎛️"), P("s01_practice", "Practice & quiz", "✏️")]
