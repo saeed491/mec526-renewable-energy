@@ -518,5 +518,63 @@
   "text": "",
   "n": 22,
   "file": "Session_12_Slides.pdf"
+ },
+ {
+  "id": "s02_q2",
+  "session": 2,
+  "kind": "questions",
+  "title": "Assignment 1: your country and the Sun",
+  "text": "",
+  "file": "Assignment_1_Your_Country_and_the_Sun.docx"
+ },
+ {
+  "id": "s04_q2",
+  "session": 4,
+  "kind": "questions",
+  "title": "Assignment 2: solar tower and CO₂ cycle",
+  "text": "",
+  "file": "Assignment_2_Solar_Tower_and_CO2_Cycle.docx"
+ },
+ {
+  "id": "s06_q2",
+  "session": 6,
+  "kind": "questions",
+  "title": "Assignment 3: wind map and wind turbine",
+  "text": "",
+  "file": "Assignment_3_Wind_Map_and_Turbine.docx"
+ },
+ {
+  "id": "s08_q2",
+  "session": 8,
+  "kind": "questions",
+  "title": "Assignment 4: rivers and storage",
+  "text": "",
+  "file": "Assignment_4_Rivers_and_Storage.docx"
+ },
+ {
+  "id": "s10_q2",
+  "session": 10,
+  "kind": "questions",
+  "title": "Assignment 5: your own layer",
+  "text": "",
+  "file": "Assignment_5_Your_Own_Layer.docx"
+ },
+ {
+  "id": "s11_n1",
+  "session": 11,
+  "kind": "notes",
+  "title": "The last sources, one atlas, one article (week 6)",
+  "text": "",
+  "n": 16,
+  "file": "Atlas_and_Article_Lecture_Notes.docx"
+ },
+ {
+  "id": "s02_d2",
+  "session": 2,
+  "kind": "slides",
+  "title": "Inside the solar cell (deeper: gap, limit, curve, heat, shadow, tandem)",
+  "text": "",
+  "n": 12,
+  "file": "Session_02b_Inside_The_Solar_Cell_Slides.pdf"
  }
 ]
