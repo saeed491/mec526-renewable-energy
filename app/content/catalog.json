@@ -16,6 +16,86 @@
   "yt": "WhvpDNsf9Fs"
  },
  {
+  "id": "s01_y3",
+  "session": 1,
+  "kind": "films",
+  "title": "Part 3 · The language of energy",
+  "text": "kW and kWh, capacity factor, P50 and P90, and what one megawatt hour really costs (10 minutes, Master's level).",
+  "yt": "UN4IQylUx7g"
+ },
+ {
+  "id": "s01_y4",
+  "session": 1,
+  "kind": "films",
+  "title": "Part 4 · Why is the Earth warm at all?",
+  "text": "The energy balance of the Earth, the greenhouse effect with numbers, and the climate sensitivity (10 minutes, Master's level).",
+  "yt": "casQwDGRb5M"
+ },
+ {
+  "id": "s01_y5",
+  "session": 1,
+  "kind": "films",
+  "title": "Part 5 · How do we find the best place?",
+  "text": "How a score is made from maps, which map really decides, and how to test it (10 minutes, Master's level).",
+  "yt": "ziplQxW2vD4"
+ },
+ {
+  "id": "s02_y1",
+  "session": 2,
+  "kind": "films",
+  "title": "Part 1 · From the Sun to your panel",
+  "text": "Direct and diffuse light, dust, the best tilt and trackers, with one real year (9 minutes).",
+  "yt": "D0jRjnjSzsk"
+ },
+ {
+  "id": "s02_y2",
+  "session": 2,
+  "kind": "films",
+  "title": "Part 2 · Inside the solar cell",
+  "text": "The band gap, the limit of about one third, the curve of a cell, heat and shadow (11 minutes).",
+  "yt": "2-GTxzvwuPA"
+ },
+ {
+  "id": "s02_y3",
+  "session": 2,
+  "kind": "films",
+  "title": "Part 3 · From the cell to the plant",
+  "text": "Strings, distance between the rows, losses, energy and cost of a plant (8 minutes).",
+  "yt": "saJtG0crQio"
+ },
+ {
+  "id": "s03_y1",
+  "session": 3,
+  "kind": "films",
+  "title": "Part 1 · Mirrors and the Sun",
+  "text": "Why a tower, where the mirrors stand, and how much light they lose (10 minutes).",
+  "yt": "m1yM_oLKjYU"
+ },
+ {
+  "id": "s03_y2",
+  "session": 3,
+  "kind": "films",
+  "title": "Part 2 · Hot salt for the night",
+  "text": "Receiver, salt tank, and which plant is the best one (10 minutes).",
+  "yt": "g0Er6EOSiVc"
+ },
+ {
+  "id": "s04_y1",
+  "session": 4,
+  "kind": "films",
+  "title": "Part 1 · A turbine that runs on CO₂",
+  "text": "Why carbon dioxide makes the turbine small, and the simple cycle (10 minutes).",
+  "yt": "XXe0cJwpSJk"
+ },
+ {
+  "id": "s04_y2",
+  "session": 4,
+  "kind": "films",
+  "title": "Part 2 · The better cycle and its price",
+  "text": "The second compressor, where work is lost, and why the better cycle is not the cheaper one (9 minutes).",
+  "yt": "1k2dA2kGJXI"
+ },
+ {
   "id": "s01_v1",
   "session": 1,
   "kind": "videos",
